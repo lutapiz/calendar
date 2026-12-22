@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -58,8 +59,10 @@ fun RemindersScreen(
     remindersState: DataState<List<ReminderItem>>,
     today: CalendarDate,
     notificationsEnabled: Boolean,
+    exactAlarmsAllowed: Boolean = true,
     calendarRepository: KeralaCalendarRepository,
     onRequestNotificationPermission: () -> Unit,
+    onRequestExactAlarmPermission: () -> Unit = {},
     onNewReminder: () -> Unit,
     onEditReminder: (ReminderItem) -> Unit,
     onToggleReminder: (ReminderItem) -> Unit,
@@ -151,6 +154,51 @@ fun RemindersScreen(
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Text("Allow")
+                    }
+                }
+            }
+        }
+
+        // Exact alarm callout on Android 12+ so reminders fire on the exact minute with alarm tone
+        if (!exactAlarmsAllowed) {
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, almanac.reminderAccent.copy(alpha = 0.4f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Alarm,
+                        contentDescription = null,
+                        tint = almanac.reminderAccent,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Allow Exact Alarms",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Lets reminders wake the screen and ring at the exact minute even when closed.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    OutlinedButton(
+                        onClick = onRequestExactAlarmPermission,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text("Enable")
                     }
                 }
             }

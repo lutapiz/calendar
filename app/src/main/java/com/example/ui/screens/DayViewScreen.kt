@@ -297,7 +297,7 @@ fun DayViewScreen(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "കൊല്ലവർഷം • ${dayDetails.malayalamDateEnglish}  •  Swipe left: Next, right: Prev",
+                        text = "കൊല്ലവർഷം • ${dayDetails.malayalamDateEnglish}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

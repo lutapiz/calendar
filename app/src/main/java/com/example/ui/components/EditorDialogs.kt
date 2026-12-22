@@ -837,52 +837,15 @@ fun ReminderEditorSheet(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Time selector card
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column {
-                        Text(
-                            text = "Alert Time",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            text = CalendarDate.formatTime12Hour(hour, minute),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = almanac.reminderAccent,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { hour = (hour + 23) % 24 }) {
-                            Icon(Icons.Rounded.Remove, contentDescription = "Previous hour")
-                        }
-                        Text("Hr", style = MaterialTheme.typography.labelMedium)
-                        IconButton(onClick = { hour = (hour + 1) % 24 }) {
-                            Icon(Icons.Rounded.Add, contentDescription = "Next hour")
-                        }
-                        Spacer(modifier = Modifier.width(6.dp))
-                        IconButton(onClick = { minute = (minute + 55) % 60 }) {
-                            Icon(Icons.Rounded.Remove, contentDescription = "Subtract 5 minutes")
-                        }
-                        Text("Min", style = MaterialTheme.typography.labelMedium)
-                        IconButton(onClick = { minute = (minute + 5) % 60 }) {
-                            Icon(Icons.Rounded.Add, contentDescription = "Add 5 minutes")
-                        }
-                    }
+            // Time selector: manual entry columns + single-value scrollable dropdown columns (every minute)
+            AlarmTimePickerCard(
+                hour24 = hour,
+                minute = minute,
+                onTimeChange = { newHour, newMinute ->
+                    hour = newHour
+                    minute = newMinute
                 }
-            }
+            )
 
             Spacer(modifier = Modifier.height(14.dp))
 

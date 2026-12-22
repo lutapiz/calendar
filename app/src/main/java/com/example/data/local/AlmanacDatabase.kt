@@ -65,6 +65,9 @@ interface ReminderDao {
     @Query("UPDATE reminders SET completed = :completed, updatedAtMillis = :updatedAtMillis WHERE id = :id")
     suspend fun setCompleted(id: String, completed: Boolean, updatedAtMillis: Long)
 
+    @Query("SELECT * FROM reminders WHERE completed = 0 ORDER BY dateIso ASC, hour ASC, minute ASC")
+    suspend fun getActiveReminders(): List<ReminderItem>
+
     @Query("DELETE FROM reminders WHERE id = :id")
     suspend fun deleteById(id: String)
 }
