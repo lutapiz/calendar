@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">Kerala Calendar</string>
+    <string name="tab_calendar">Calendar</string>
+    <string name="tab_diary">Diary</string>
+    <string name="tab_reminders">Reminders</string>
+    <string name="view_day">Day Wise</string>
+    <string name="view_month">Month Wise</string>
+    <string name="view_year">Year Wise</string>
+    <string name="action_today">Today</string>
+    <string name="action_save_diary">Save Diary</string>
+    <string name="action_write_diary">Write Diary</string>
+    <string name="action_edit_diary">Edit Diary</string>
+    <string name="action_add_reminder">Add Reminder</string>
+    <string name="action_save_reminder">Save Reminder</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="legend_diary">Diary Written</string>
+    <string name="legend_reminder">Reminder Set</string>
+    <string name="legend_holiday">Holiday / Sun / 2nd Sat</string>
+    <string name="legend_today">Today</string>
+    <string name="reminder_channel_name">Date Reminders</string>
+    <string name="reminder_channel_desc">Notifications for your scheduled Kerala Calendar date reminders.</string>
+    <string name="cd_empty_diary">Open daily diary with fountain pen illustration</string>
+    <string name="cd_prev_day">Previous day</string>
+    <string name="cd_next_day">Next day</string>
+    <string name="cd_prev_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Kerala Calendar",
+  "description": "Traditional Kerala Malayalam calendar with daily diary notes, smart date reminders, distinct calendar markings, and day, month, and year views.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

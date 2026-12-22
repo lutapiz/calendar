@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "DiaryEntry": {
+      "title": "DiaryEntry",
+      "description": "A daily diary entry authored by a signed-in user for a specific calendar date (YYYY-MM-DD).",
+      "type": "object",
+      "properties": {
+        "dateIso": {
+          "type": "string",
+          "description": "ISO calendar date string in YYYY-MM-DD format matching the document ID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short headline for the day's diary entry (0 to 120 characters)."
+        },
+        "content": {
+          "type": "string",
+          "description": "Main daily diary reflection and notes (1 to 5000 characters)."
+        },
+        "importantInfo": {
+          "type": "string",
+          "description": "Optional important information, key highlights, or takeaways for the day (0 to 1000 characters)."
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["PEACEFUL", "JOYFUL", "FOCUSED", "GRATEFUL", "TIRED", "REFLECTIVE"],
+          "description": "User-selected mood tag for the day."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() when created; immutable."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on every save."
+        }
+      },
+      "required": ["dateIso", "title", "content", "mood", "createdAt", "updatedAt"]
+    },
+    "ReminderItem": {
+      "title": "ReminderItem",
+      "description": "A user-configured reminder attached to a specific calendar date with notification time and priority.",
+      "type": "object",
+      "properties": {
+        "dateIso": {
+          "type": "string",
+          "description": "Target ISO calendar date string in YYYY-MM-DD format."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short reminder label (1 to 120 characters)."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional reminder details or checklist note (0 to 500 characters)."
+        },
+        "hour": {
+          "type": "integer",
+          "description": "Hour of day in 24-hour format (0 to 23)."
+        },
+        "minute": {
+          "type": "integer",
+          "description": "Minute of hour (0 to 59)."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["LOW", "NORMAL", "HIGH"],
+          "description": "Reminder priority level."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the reminder has been marked done."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() when created; immutable."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on every update."
+        }
+      },
+      "required": ["dateIso", "title", "hour", "minute", "priority", "completed", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/diaryEntries/{dateId}": {
+      "schema": { "$ref": "#/entities/DiaryEntry" },
+      "description": "Per-user daily diary entries keyed by ISO date (YYYY-MM-DD)."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/ReminderItem" },
+      "description": "Per-user date reminders keyed by generated UUID."
+    }
+  }
+}

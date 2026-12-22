@@ -1,0 +1,197 @@
+{
+  "metadata": {
+    "years": [
+      2026,
+      2027
+    ],
+    "description": "Offline structured calendar database containing English and Malayalam dates, star (nakshatra), tithi, and holidays for 2026 and 2027.",
+    "generatedAt": "2026-12-21"
+  },
+  "calendar_2026": [
+    {
+      "englishDate": "2026-01-01",
+      "malayalamDate": "1201 Dhanu 17",
+      "star": "Rohini",
+      "tithi": "ThTrayodashi",
+      "holidays": [
+        "Mannam Jayanthi"
+      ]
+    },
+    {
+      "englishDate": "2026-01-14",
+      "malayalamDate": "1201 Dhanu 30",
+      "star": "Makaram",
+      "tithi": "Ekadasi",
+      "holidays": [
+        "Makaravilakku",
+        "Makara Sankramam"
+      ]
+    },
+    {
+      "englishDate": "2026-01-26",
+      "malayalamDate": "1201 Makaram 12",
+      "star": "Uthram",
+      "tithi": "Trayodashi",
+      "holidays": [
+        "Republic Day"
+      ]
+    },
+    {
+      "englishDate": "2026-02-15",
+      "malayalamDate": "1201 Makaram 32",
+      "star": "Sravana",
+      "tithi": "Trayodashi",
+      "holidays": [
+        "Maha Shivaratri"
+      ]
+    },
+    {
+      "englishDate": "2026-04-14",
+      "malayalamDate": "1201 Medam 1",
+      "star": "Revathi",
+      "tithi": "Trayodashi",
+      "holidays": [
+        "Vishu",
+        "Baisakhi"
+      ]
+    },
+    {
+      "englishDate": "2026-05-01",
+      "malayalamDate": "1201 Medam 18",
+      "star": "Magha",
+      "tithi": "Purnima",
+      "holidays": [
+        "May Day (Labour Day)"
+      ]
+    },
+    {
+      "englishDate": "2026-08-17",
+      "malayalamDate": "1202 Chingam 1",
+      "star": "Pooram",
+      "tithi": "Navami",
+      "holidays": [
+        "Chingam 1 (Malayalam New Year)"
+      ]
+    },
+    {
+      "englishDate": "2026-08-26",
+      "malayalamDate": "1202 Chingam 10",
+      "star": "Thiruvonam",
+      "tithi": "Dwadasi",
+      "holidays": [
+        "Thiruvonam (Onam)"
+      ]
+    },
+    {
+      "englishDate": "2026-10-02",
+      "malayalamDate": "1202 Kanni 16",
+      "star": "Rohini",
+      "tithi": "Ekadasi",
+      "holidays": [
+        "Gandhi Jayanti"
+      ]
+    },
+    {
+      "englishDate": "2026-12-25",
+      "malayalamDate": "1202 Dhanu 10",
+      "star": "Karthika",
+      "tithi": "Purnima",
+      "holidays": [
+        "Christmas"
+      ]
+    }
+  ],
+  "calendar_2027": [
+    {
+      "englishDate": "2027-01-01",
+      "malayalamDate": "1202 Dhanu 17",
+      "star": "Magha",
+      "tithi": "Saptami",
+      "holidays": [
+        "New Year's Day"
+      ]
+    },
+    {
+      "englishDate": "2027-01-14",
+      "malayalamDate": "1202 Dhanu 30",
+      "star": "Rohini",
+      "tithi": "Ekadasi",
+      "holidays": [
+        "Makaravilakku",
+        "Makara Sankramam"
+      ]
+    },
+    {
+      "englishDate": "2027-01-26",
+      "malayalamDate": "1202 Makaram 13",
+      "star": "Uthram",
+      "tithi": "Trayodashi",
+      "holidays": [
+        "Republic Day"
+      ]
+    },
+    {
+      "englishDate": "2027-03-06",
+      "malayalamDate": "1202 Kumbham 22",
+      "star": "Sravana",
+      "tithi": "Trayodashi",
+      "holidays": [
+        "Maha Shivaratri"
+      ]
+    },
+    {
+      "englishDate": "2027-04-15",
+      "malayalamDate": "1202 Medam 2",
+      "star": "Revathi",
+      "tithi": "Trayodashi",
+      "holidays": [
+        "Vishu"
+      ]
+    },
+    {
+      "englishDate": "2027-05-01",
+      "malayalamDate": "1202 Medam 18",
+      "star": "Magha",
+      "tithi": "Purnima",
+      "holidays": [
+        "May Day (Labour Day)"
+      ]
+    },
+    {
+      "englishDate": "2027-08-17",
+      "malayalamDate": "1203 Chingam 1",
+      "star": "Pooram",
+      "tithi": "Navami",
+      "holidays": [
+        "Chingam 1 (Malayalam New Year)"
+      ]
+    },
+    {
+      "englishDate": "2027-08-28",
+      "malayalamDate": "1203 Chingam 12",
+      "star": "Thiruvonam",
+      "tithi": "Dwadasi",
+      "holidays": [
+        "Thiruvonam (Onam)"
+      ]
+    },
+    {
+      "englishDate": "2027-10-02",
+      "malayalamDate": "1203 Kanni 16",
+      "star": "Rohini",
+      "tithi": "Ekadasi",
+      "holidays": [
+        "Gandhi Jayanti"
+      ]
+    },
+    {
+      "englishDate": "2027-12-25",
+      "malayalamDate": "1203 Dhanu 10",
+      "star": "Karthika",
+      "tithi": "Purnima",
+      "holidays": [
+        "Christmas"
+      ]
+    }
+  ]
+}

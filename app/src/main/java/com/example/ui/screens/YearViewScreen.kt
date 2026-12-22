@@ -1,0 +1,655 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.R
+import com.example.data.CalendarDate
+import com.example.data.CalendarMarkerSummary
+import com.example.data.KeralaCalendarRepository
+import com.example.ui.components.MarkingsLegendCard
+import com.example.ui.components.calendarSwipeNavigation
+import com.example.ui.theme.AlmanacTheme
+import java.util.Locale
+
+@Composable
+fun YearViewScreen(
+    visibleYear: Int,
+    today: CalendarDate,
+    calendarRepository: KeralaCalendarRepository,
+    markersByDate: Map<String, CalendarMarkerSummary>,
+    highlightDiaryActive: Boolean,
+    highlightReminderActive: Boolean,
+    onToggleDiaryHighlight: () -> Unit,
+    onToggleReminderHighlight: () -> Unit,
+    columns: Int = 2,
+    onSelectYear: (Int) -> Unit,
+    onPrevYear: () -> Unit = { onSelectYear(visibleYear - 1) },
+    onNextYear: () -> Unit = { onSelectYear(visibleYear + 1) },
+    onSelectMonth: (Int, Int) -> Unit,
+    onOpenHolidayDay: (CalendarDate) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val almanac = AlmanacTheme.colors
+    val yearHolidays = calendarRepository.getHolidaysForYear(visibleYear)
+    val yearPrefix = "$visibleYear-"
+    val diaryCount = markersByDate.count { (k, v) -> k.startsWith(yearPrefix) && v.hasDiary }
+    val reminderCount = markersByDate.entries
+        .filter { it.key.startsWith(yearPrefix) }
+        .sumOf { it.value.reminderCount }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .calendarSwipeNavigation(
+                swipeKey = visibleYear,
+                onSwipeLeftNext = onNextYear,
+                onSwipeRightPrevious = onPrevYear
+            ),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        // Kerala Native Heritage Hero Banner for Year Wise View
+        val heroBannerRes = if (visibleYear == 2026) {
+            R.drawable.img_kerala_onam_festival_1797928200276
+        } else {
+            R.drawable.img_kerala_backwaters_1797928195757
+        }
+        val kollamSpan = if (visibleYear == 2026) "1201 – 1202" else "1202 – 1203"
+        Card(
+            shape = RoundedCornerShape(22.dp),
+            border = BorderStroke(1.dp, almanac.kasavuGold.copy(alpha = 0.45f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(152.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = heroBannerRes),
+                    contentDescription = "Kerala heritage illustration for $visibleYear",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize()
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    Color(0xE006301F)
+                                )
+                            )
+                        )
+                )
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.img_kerala_app_icon),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(46.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "കേരള കലണ്ടർ $visibleYear",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = Color(0xFFF6D984),
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "കൊല്ലവർഷം $kollamSpan  •  Year Wise Almanac",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Color.White.copy(alpha = 0.92f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+
+        // Year Selector Header with Prev / Next buttons (and swipe hint)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            IconButton(
+                onClick = onPrevYear,
+                modifier = Modifier.testTag("year_prev_button")
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
+                    contentDescription = "Previous year",
+                    tint = if (visibleYear > 2026) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                )
+            }
+            listOf(2026, 2027).forEach { yr ->
+                val active = yr == visibleYear
+                Surface(
+                    color = if (active) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.surfaceContainerLowest,
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(
+                        1.dp,
+                        if (active) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.outlineVariant
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 50.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { onSelectYear(yr) }
+                        .testTag("year_select_$yr")
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = yr.toString(),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = if (active) MaterialTheme.colorScheme.onPrimary
+                            else MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+            IconButton(
+                onClick = onNextYear,
+                modifier = Modifier.testTag("year_next_button")
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = "Next year",
+                    tint = if (visibleYear < 2027) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                )
+            }
+        }
+        Text(
+            text = "Swipe left: Next year  •  Swipe right: Prev  •  Double-tap any date to open",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        // Year Summary Strip
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            YearStatTile(
+                label = "Diary Days",
+                value = diaryCount.toString(),
+                accent = almanac.diaryAccent,
+                container = almanac.diaryContainer.copy(alpha = 0.6f),
+                modifier = Modifier.weight(1f)
+            )
+            YearStatTile(
+                label = "Reminders",
+                value = reminderCount.toString(),
+                accent = almanac.reminderAccent,
+                container = almanac.reminderContainer.copy(alpha = 0.6f),
+                modifier = Modifier.weight(1f)
+            )
+            YearStatTile(
+                label = "Holidays",
+                value = yearHolidays.size.toString(),
+                accent = almanac.holidayAccent,
+                container = almanac.holidayWash,
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        MarkingsLegendCard(
+            diaryCount = diaryCount,
+            reminderCount = reminderCount,
+            isDiaryActive = highlightDiaryActive,
+            isReminderActive = highlightReminderActive,
+            onToggleDiaryFilter = onToggleDiaryHighlight,
+            onToggleReminderFilter = onToggleReminderHighlight
+        )
+
+        // Mini-Month Grid
+        val chunkedMonths = (1..12).chunked(columns.coerceAtLeast(2))
+        chunkedMonths.forEach { monthRow ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                monthRow.forEach { month ->
+                    MiniMonthCard(
+                        year = visibleYear,
+                        month = month,
+                        today = today,
+                        calendarRepository = calendarRepository,
+                        markersByDate = markersByDate,
+                        highlightDiaryActive = highlightDiaryActive,
+                        highlightReminderActive = highlightReminderActive,
+                        onClick = { onSelectMonth(visibleYear, month) },
+                        onDoubleClickDate = onOpenHolidayDay,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (monthRow.size < columns) {
+                    repeat(columns - monthRow.size) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+
+        // Kerala Cultural Seasons Strip
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            KeralaCultureMiniCard(
+                imageRes = R.drawable.img_kerala_vishu_heritage_1797928198769,
+                title = "വിഷുക്കണി",
+                subtitle = "Vishu • മേടം",
+                onClick = { onSelectMonth(visibleYear, 4) },
+                modifier = Modifier.weight(1f)
+            )
+            KeralaCultureMiniCard(
+                imageRes = R.drawable.img_kerala_almanac_banner_1797869989552,
+                title = "കേരള പൈതൃകം",
+                subtitle = "Heritage • വൃശ്ചികം",
+                onClick = { onSelectMonth(visibleYear, 11) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        // Annual Holidays Directory
+        if (yearHolidays.isNotEmpty()) {
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "$visibleYear Kerala Holidays",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    yearHolidays.forEach { h ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(almanac.holidayWash)
+                                .clickable { onOpenHolidayDay(h.date) }
+                                .padding(horizontal = 12.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = h.holidays.joinToString(" • "),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = almanac.holidayAccent
+                                )
+                                Text(
+                                    text = "${h.malayalamDateLabel}  •  ${h.starMalayalam}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Text(
+                                text = "${h.date.day} ${h.date.monthShort}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun YearStatTile(
+    label: String,
+    value: String,
+    accent: Color,
+    container: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = container,
+        shape = RoundedCornerShape(14.dp),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
+                color = accent
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun MiniMonthCard(
+    year: Int,
+    month: Int,
+    today: CalendarDate,
+    calendarRepository: KeralaCalendarRepository,
+    markersByDate: Map<String, CalendarMarkerSummary>,
+    highlightDiaryActive: Boolean,
+    highlightReminderActive: Boolean,
+    onClick: () -> Unit,
+    onDoubleClickDate: (CalendarDate) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val almanac = AlmanacTheme.colors
+    val firstDay = CalendarDate.firstDayOfMonth(year, month)
+    val startOffset = firstDay.dayOfWeekIndex()
+    val daysInMonth = CalendarDate.lengthOfMonth(year, month)
+    val rows = (startOffset + daysInMonth + 6) / 7
+    val monthPrefix = String.format(Locale.US, "%04d-%02d-", year, month)
+    val diaryHits = markersByDate.count { (k, v) -> k.startsWith(monthPrefix) && v.hasDiary }
+    val reminderHits = markersByDate.entries
+        .filter { it.key.startsWith(monthPrefix) }
+        .sumOf { it.value.reminderCount }
+
+    val anyFilter = highlightDiaryActive || highlightReminderActive
+    val monthMatches = !anyFilter ||
+        (highlightDiaryActive && diaryHits > 0) ||
+        (highlightReminderActive && reminderHits > 0)
+
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = BorderStroke(
+            width = if (anyFilter && monthMatches) 1.5.dp else 1.dp,
+            color = when {
+                highlightDiaryActive && diaryHits > 0 -> almanac.diaryAccent
+                highlightReminderActive && reminderHits > 0 -> almanac.reminderAccent
+                else -> MaterialTheme.colorScheme.outlineVariant
+            }
+        ),
+        modifier = modifier
+            .alpha(if (monthMatches) 1f else 0.42f)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable { onClick() }
+            .testTag("mini_month_${year}_$month")
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = CalendarDate.MONTH_SHORT[month - 1].uppercase(),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = calendarRepository.getMonthMalayalamCompactSpan(year, month),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 8.5.sp,
+                            lineHeight = 11.sp
+                        ),
+                        color = almanac.kasavuGold,
+                        maxLines = 1
+                    )
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (diaryHits > 0) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(almanac.diaryAccent)
+                        )
+                    }
+                    if (reminderHits > 0) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .rotate(45f)
+                                .clip(RoundedCornerShape(1.dp))
+                                .background(almanac.reminderAccent)
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Row(modifier = Modifier.fillMaxWidth()) {
+                CalendarDate.WEEKDAY_INITIAL.forEachIndexed { idx, letter ->
+                    Text(
+                        text = letter,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                        color = if (idx == 0) almanac.holidayAccent else MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(3.dp))
+
+            for (row in 0 until rows) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    for (col in 0 until 7) {
+                        val d = row * 7 + col - startOffset + 1
+                        if (d in 1..daysInMonth) {
+                            val date = CalendarDate(year, month, d)
+                            val details = calendarRepository.getDayDetails(date)
+                            val marker = markersByDate[date.toIso()] ?: CalendarMarkerSummary()
+                            val isToday = date == today
+
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .combinedClickable(
+                                        onClick = onClick,
+                                        onDoubleClick = { onDoubleClickDate(date) }
+                                    )
+                                    .padding(vertical = 1.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(16.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            when {
+                                                highlightDiaryActive && marker.hasDiary -> almanac.diaryAccent
+                                                highlightReminderActive && marker.hasReminder -> almanac.reminderAccent
+                                                isToday -> almanac.kasavuContainer
+                                                marker.hasDiary -> almanac.diaryContainer
+                                                details.hasHoliday || details.isSecondSaturday -> almanac.holidayWash
+                                                else -> Color.Transparent
+                                            }
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = d.toString(),
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontSize = 9.sp,
+                                            lineHeight = 10.sp,
+                                            fontFeatureSettings = "tnum"
+                                        ),
+                                        fontWeight = if (isToday || details.isRedDay || marker.hasDiary || marker.hasReminder) FontWeight.Bold
+                                        else FontWeight.Normal,
+                                        color = when {
+                                            (highlightDiaryActive && marker.hasDiary) ||
+                                                (highlightReminderActive && marker.hasReminder) -> Color.White
+                                            details.isRedDay -> almanac.holidayAccent
+                                            marker.hasDiary -> almanac.onDiaryContainer
+                                            else -> MaterialTheme.colorScheme.onSurface
+                                        }
+                                    )
+                                }
+                                if (marker.hasReminder) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(3.5.dp)
+                                            .rotate(45f)
+                                            .background(almanac.reminderAccent)
+                                    )
+                                } else {
+                                    Spacer(modifier = Modifier.height(3.5.dp))
+                                }
+                            }
+                        } else {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun KeralaCultureMiniCard(
+    imageRes: Int,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val almanac = AlmanacTheme.colors
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, almanac.kasavuGold.copy(alpha = 0.35f)),
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable { onClick() }
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(92.dp)
+        ) {
+            Image(
+                painter = painterResource(id = imageRes),
+                contentDescription = title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize()
+            )
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color.Transparent, Color(0xDC06301F))
+                        )
+                    )
+            )
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(horizontal = 10.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = Color(0xFFF6D984),
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.9f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}

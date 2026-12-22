@@ -1,0 +1,102 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateIso(value) {
+      return value is string && value.size() == 10 && value.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDiaryEntry(data, dateId) {
+      return isValidDateIso(data.dateIso) &&
+             data.dateIso == dateId &&
+             data.title is string && data.title.size() <= 120 &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 5000 &&
+             (!('importantInfo' in data) || (data.importantInfo is string && data.importantInfo.size() <= 1000)) &&
+             data.mood is string && data.mood in ['PEACEFUL', 'JOYFUL', 'FOCUSED', 'GRATEFUL', 'TIRED', 'REFLECTIVE'] &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidReminderItem(data) {
+      return isValidDateIso(data.dateIso) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 500)) &&
+             data.hour is int && data.hour >= 0 && data.hour <= 23 &&
+             data.minute is int && data.minute >= 0 && data.minute <= 59 &&
+             data.priority is string && data.priority in ['LOW', 'NORMAL', 'HIGH'] &&
+             data.completed is bool &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/diaryEntries/{dateId} {
+      allow get: if isOwner(userId) && isValidId(dateId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(dateId) &&
+                       incoming().keys().hasAll(['dateIso', 'title', 'content', 'mood', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['dateIso', 'title', 'content', 'importantInfo', 'mood', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt <= request.time &&
+                       isValidDiaryEntry(incoming(), dateId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(dateId) &&
+                       isValidDiaryEntry(incoming(), dateId) &&
+                       incoming().dateIso == existing().dateIso &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'importantInfo', 'mood', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(dateId);
+    }
+
+    match /users/{userId}/reminders/{reminderId} {
+      allow get: if isOwner(userId) && isValidId(reminderId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(reminderId) &&
+                       incoming().keys().hasAll(['dateIso', 'title', 'hour', 'minute', 'priority', 'completed', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['dateIso', 'title', 'note', 'hour', 'minute', 'priority', 'completed', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt <= request.time &&
+                       isValidReminderItem(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(reminderId) &&
+                       isValidReminderItem(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['dateIso', 'title', 'note', 'hour', 'minute', 'priority', 'completed', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(reminderId);
+    }
+  }
+}
