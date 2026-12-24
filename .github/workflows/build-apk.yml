@@ -262,6 +262,11 @@ jobs:
           - **Source Commit SHA:** \`${GITHUB_SHA}\`
           - **Asset:** \`${ASSET_NAME}\`
 
+          ### About / What's New
+          - **Prior baseline (up to previous GitHub update):** Offline Kerala calendar data covering 2019–2027 with Kollavarsham (M.E.), Saka, and Hijri metadata, public/bank holidays, moon phases (pournami/amavasi), and festival/notable observances.
+          - **v1.1.5:** Automated debug APK builds and GitHub Releases via GitHub Actions, named \`Kerala_calendar (1.1.5).apk\`, with persistent signing support for in-place updates without uninstalling.
+          - **v${VERSION_NAME} (this build):** Version bump and GitHub sync release preparing \`${ASSET_NAME}\` with the same application ID and persistent debug signing key for seamless in-place updates.
+
           > **Note:** Intended for testing only — this is **not** a Play Store production release. Signed with the app's consistent debug key for in-place updates without uninstalling.
           EOF
 
