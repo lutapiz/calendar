@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +54,7 @@ import com.example.R
 import com.example.data.CalendarDate
 import com.example.ui.theme.AlmanacTheme
 import com.example.ui.theme.MyApplicationTheme
+import com.example.ui.theme.ThemePrefs
 
 /**
  * Full-screen wake-up alarm screen displayed when a scheduled reminder fires
@@ -77,7 +79,8 @@ class ReminderAlertActivity : ComponentActivity() {
         val formattedTime = CalendarDate.formatTime12Hour(hour, minute)
 
         setContent {
-            MyApplicationTheme {
+            val isDarkTheme = ThemePrefs.readDarkThemeOverride(this) ?: isSystemInDarkTheme()
+            MyApplicationTheme(darkTheme = isDarkTheme) {
                 ReminderAlertScreen(
                     title = title,
                     note = note,

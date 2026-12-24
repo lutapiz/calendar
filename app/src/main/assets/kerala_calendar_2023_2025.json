@@ -1,0 +1,3160 @@
+{
+  "meta": {
+    "source": "Government of Kerala Official Calendars (2023, 2024, 2025)",
+    "generated_for": "Android Calendar App",
+    "schema_version": "1.0",
+    "notes": "Red-marked dates are flagged with is_public_holiday: true. Includes Kollavarsham (M.E.), Saka Era (S.E.), Hijri Era (H.E.), Malayalam months, bank holidays, moon phases (amavasi/pournami), and key observances/events."
+  },
+  "years": {
+    "2023": {
+      "year": 2023,
+      "kollavarsham_range": "1198-1199",
+      "saka_era_range": "1944-1945",
+      "hijri_era_range": "1444-1445",
+      "months": [
+        {
+          "month": 1,
+          "name_en": "January",
+          "name_ml": "ജനുവരി",
+          "kollavarsham": "1198-1199",
+          "malayalam_months": [
+            "Dhanu (ധനു)",
+            "Makaram (മകരം)"
+          ],
+          "saka_era": "1944-1945",
+          "saka_months": [
+            "Pousha",
+            "Magha"
+          ],
+          "hijri_era": "1444-1445",
+          "hijri_months": [
+            "Jamadul Akhir",
+            "Rajab"
+          ],
+          "bank_holidays": [
+            14,
+            26,
+            28
+          ],
+          "public_holidays": [
+            {
+              "day": 2,
+              "title_en": "Mannam Jayanthi",
+              "title_ml": "മന്നം ജയന്തി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 26,
+              "title_en": "Republic Day",
+              "title_ml": "റിപ്പബ്ലിക് ദിനം",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 6,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            },
+            {
+              "day": 21,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം, മകരവാവ് (Makaravavu)"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "New Year begins / Sivagiri Pilgrimage ends"
+            },
+            {
+              "day": 4,
+              "event": "Swargavathil Ekadasi"
+            },
+            {
+              "day": 6,
+              "event": "Epiphany / Thiruvathira Vratham"
+            },
+            {
+              "day": 11,
+              "event": "Kundara Proclamation Day"
+            },
+            {
+              "day": 12,
+              "event": "National Youth Day"
+            },
+            {
+              "day": 14,
+              "event": "Makaravilakku at Sabarimala / Makaraseeveli at Sree Padmanabha Swami Temple / Vivekananda Jayanthi"
+            },
+            {
+              "day": 15,
+              "event": "Thaippongal / Makarachovva"
+            },
+            {
+              "day": 22,
+              "event": "Arat at Aranmula / Magha month and Sisira Rithu begin"
+            },
+            {
+              "day": 23,
+              "event": "Nethaji Jayanthi"
+            },
+            {
+              "day": 30,
+              "event": "Commemoration Day of Mahatma Gandhi / Martyr's Day"
+            }
+          ]
+        },
+        {
+          "month": 2,
+          "name_en": "February",
+          "name_ml": "ഫെബ്രുവരി",
+          "kollavarsham": "1198-1199",
+          "malayalam_months": [
+            "Makaram (മകരം)",
+            "Kumbham (കുംഭം)"
+          ],
+          "saka_era": "1944-1945",
+          "saka_months": [
+            "Magha",
+            "Phalguna"
+          ],
+          "hijri_era": "1444-1445",
+          "hijri_months": [
+            "Rajab",
+            "Shahaban"
+          ],
+          "bank_holidays": [
+            11,
+            18,
+            25
+          ],
+          "public_holidays": [
+            {
+              "day": 18,
+              "title_en": "Maha Sivarathri",
+              "title_ml": "മഹാശിവരാത്രി",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 5,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, തൈപ്പൂയം (Thaipooyam)"
+            },
+            {
+              "day": 20,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "Ekadasi / Bheema Ekadasi"
+            },
+            {
+              "day": 5,
+              "event": "Thaipooyam / Guru Ravidas Jayanthi"
+            },
+            {
+              "day": 13,
+              "event": "Kumbha Ravisamkramam"
+            },
+            {
+              "day": 18,
+              "event": "Maha Sivarathri"
+            },
+            {
+              "day": 21,
+              "event": "Ulsavam begins at Ettumanoor / Sree Ramakrishna Jayanthi / Phalguna Month begins"
+            },
+            {
+              "day": 22,
+              "event": "Ash Wednesday"
+            },
+            {
+              "day": 24,
+              "event": "Poonthanam Day"
+            },
+            {
+              "day": 25,
+              "event": "Death Anniversary of Mannathu Padmanabhan / Kumbha Bharani"
+            },
+            {
+              "day": 27,
+              "event": "Ulsavam begins at Attukal"
+            }
+          ]
+        },
+        {
+          "month": 3,
+          "name_en": "March",
+          "name_ml": "മാർച്ച്",
+          "kollavarsham": "1198-1199",
+          "malayalam_months": [
+            "Kumbham (കുംഭം)",
+            "Meenam (മീനം)"
+          ],
+          "saka_era": "1944-1945",
+          "saka_months": [
+            "Phalguna",
+            "Chaithra"
+          ],
+          "hijri_era": "1444-1445",
+          "hijri_months": [
+            "Shahaban",
+            "Ramadan"
+          ],
+          "bank_holidays": [
+            11,
+            25
+          ],
+          "public_holidays": [],
+          "moon_phases": [
+            {
+              "day": 7,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, ആറ്റുകാൽ പൊങ്കാല"
+            },
+            {
+              "day": 21,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 2,
+              "event": "Arat at Ettumanoor / Ulsavam begins at Guruvayoor"
+            },
+            {
+              "day": 7,
+              "event": "Ponkala at Attukal (Local Holiday for TVPM) / Makam at Chottanikara / Holi (Local Holiday for New Delhi Offices)"
+            },
+            {
+              "day": 8,
+              "event": "International Women's Day"
+            },
+            {
+              "day": 9,
+              "event": "Ulsavam begins at Ambalapuzha"
+            },
+            {
+              "day": 12,
+              "event": "Arat at Guruvayoor / Ayya Vaikunda Swami Birthday (RH for Nadar Community)"
+            },
+            {
+              "day": 15,
+              "event": "Meena Ravisamkramam / Arat at Ambalapuzha"
+            },
+            {
+              "day": 21,
+              "event": "Chaithra month and Vasantha Rithu begin"
+            },
+            {
+              "day": 23,
+              "event": "Veda Vyasa Jayanthi / Meena Bharani / Kodungalloor Bharani"
+            },
+            {
+              "day": 27,
+              "event": "Painkuni Ulsavam begins at Sree Padmanabha Swami Temple / Ulsavam begins at Sabarimala"
+            },
+            {
+              "day": 30,
+              "event": "Sreeramavatharam"
+            }
+          ]
+        },
+        {
+          "month": 4,
+          "name_en": "April",
+          "name_ml": "ഏപ്രിൽ",
+          "kollavarsham": "1198-1199",
+          "malayalam_months": [
+            "Meenam (മീനം)",
+            "Medam (മേടം)"
+          ],
+          "saka_era": "1944-1945",
+          "saka_months": [
+            "Chaithra",
+            "Vaisakha"
+          ],
+          "hijri_era": "1444-1445",
+          "hijri_months": [
+            "Ramadan",
+            "Shawwal"
+          ],
+          "bank_holidays": [
+            1,
+            7,
+            8,
+            14,
+            15,
+            21,
+            22
+          ],
+          "public_holidays": [
+            {
+              "day": 6,
+              "title_en": "Maundy Thursday",
+              "title_ml": "പെസഹാ വ്യാഴാഴ്ച",
+              "is_public_holiday": true
+            },
+            {
+              "day": 7,
+              "title_en": "Good Friday",
+              "title_ml": "ദുഃഖ വെള്ളിയാഴ്ച",
+              "is_public_holiday": true
+            },
+            {
+              "day": 9,
+              "title_en": "Easter",
+              "title_ml": "ഈസ്റ്റർ",
+              "is_public_holiday": true
+            },
+            {
+              "day": 14,
+              "title_en": "Birthday of Dr. B. R. Ambedkar",
+              "title_ml": "ഡോ. ബി.ആർ. അംബേദ്കർ ജയന്തി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 15,
+              "title_en": "Vishu",
+              "title_ml": "വിഷു",
+              "is_public_holiday": true
+            },
+            {
+              "day": 21,
+              "title_en": "Id-ul-Fitr (Ramadan)",
+              "title_ml": "ഈദ്-ഉൽ-ഫിത്തർ (റംസാൻ)",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 6,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, ചിത്രാപൂർണ്ണിമ (Chithra Poornima)"
+            },
+            {
+              "day": 20,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "All Fool's Day / Annual closing of Accounts of Commercial & Co-operative Banks"
+            },
+            {
+              "day": 2,
+              "event": "Palm Sunday"
+            },
+            {
+              "day": 4,
+              "event": "Mahaveera Jayanthi"
+            },
+            {
+              "day": 5,
+              "event": "Painkuni Ulsavam Aarat at Sree Padmanabha Swami Temple / Painkuni Uthram / Arat at Sabarimala"
+            },
+            {
+              "day": 6,
+              "event": "Maundy Thursday / Hanuman Jayanthi"
+            },
+            {
+              "day": 7,
+              "event": "Good Friday / World Health Day"
+            },
+            {
+              "day": 9,
+              "event": "Easter"
+            },
+            {
+              "day": 14,
+              "event": "Birthday of Dr. B. R. Ambedkar / Meda Ravisamkramam"
+            },
+            {
+              "day": 15,
+              "event": "Vishu"
+            },
+            {
+              "day": 21,
+              "event": "Id-ul-Fitr (Ramadan)"
+            },
+            {
+              "day": 22,
+              "event": "Samadhi Day of Chattambi Swami"
+            },
+            {
+              "day": 26,
+              "event": "Akshaya Thritheeya / Sree Sankaracharya Jayanthi"
+            },
+            {
+              "day": 28,
+              "event": "Pooram at Thrissur / Perunnal at Pavaratti"
+            }
+          ]
+        },
+        {
+          "month": 5,
+          "name_en": "May",
+          "name_ml": "മേയ്",
+          "kollavarsham": "1198-1199",
+          "malayalam_months": [
+            "Medam (മേടം)",
+            "Idavam (ഇടവം)"
+          ],
+          "saka_era": "1944-1945",
+          "saka_months": [
+            "Vaisakha",
+            "Jyaishta"
+          ],
+          "hijri_era": "1444-1445",
+          "hijri_months": [
+            "Shawwal",
+            "Dul Qa'dah"
+          ],
+          "bank_holidays": [
+            1,
+            13,
+            27
+          ],
+          "public_holidays": [
+            {
+              "day": 1,
+              "title_en": "May Day",
+              "title_ml": "മേയ് ദിനം",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 5,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, ബുദ്ധപൂർണ്ണിമ (Budha Poornima)"
+            },
+            {
+              "day": 19,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "May Day"
+            },
+            {
+              "day": 4,
+              "event": "Narasimha Jayanthi"
+            },
+            {
+              "day": 5,
+              "event": "Budha Poornima / Perunnal at Edathua Church (5-7)"
+            },
+            {
+              "day": 9,
+              "event": "Rabindranath Tagore Jayanthi"
+            },
+            {
+              "day": 12,
+              "event": "Arat at Irinjalakuda Koodalmanikyam Temple"
+            },
+            {
+              "day": 14,
+              "event": "World Mother's Day / Idava Ravisamkramam"
+            },
+            {
+              "day": 21,
+              "event": "Commemoration Day of Rajiv Gandhi"
+            },
+            {
+              "day": 27,
+              "event": "Commemoration Day of Jawaharlal Nehru"
+            },
+            {
+              "day": 30,
+              "event": "Prathishta Day of Sabarimala"
+            }
+          ]
+        },
+        {
+          "month": 6,
+          "name_en": "June",
+          "name_ml": "ജൂൺ",
+          "kollavarsham": "1198-1199",
+          "malayalam_months": [
+            "Idavam (ഇടവം)",
+            "Mithunam (മിഥുനം)"
+          ],
+          "saka_era": "1944-1945",
+          "saka_months": [
+            "Jyaishta",
+            "Ashadha"
+          ],
+          "hijri_era": "1444-1445",
+          "hijri_months": [
+            "Dul Qa'dah",
+            "Dulhajjah"
+          ],
+          "bank_holidays": [
+            10,
+            24,
+            28
+          ],
+          "public_holidays": [
+            {
+              "day": 28,
+              "title_en": "Id-ul-Adha (Bakrid)",
+              "title_ml": "ഈദ്-ഉൽ-അദ്ഹ (ബക്രീദ്)",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 4,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            },
+            {
+              "day": 18,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 15,
+              "event": "Mithuna Ravisamkramam"
+            },
+            {
+              "day": 18,
+              "event": "Death Anniversary of Ayyan Kali"
+            },
+            {
+              "day": 19,
+              "event": "P. N. Panicker Commemoration Day / Reading Day"
+            },
+            {
+              "day": 21,
+              "event": "World Yoga Day"
+            },
+            {
+              "day": 28,
+              "event": "Id-ul-Adha (Bakrid)"
+            },
+            {
+              "day": 29,
+              "event": "Harisayana Ekadasi"
+            }
+          ]
+        },
+        {
+          "month": 7,
+          "name_en": "July",
+          "name_ml": "ജൂലൈ",
+          "kollavarsham": "1198-1199",
+          "malayalam_months": [
+            "Mithunam (മിഥുനം)",
+            "Karkadakam (കർക്കടകം)"
+          ],
+          "saka_era": "1944-1945",
+          "saka_months": [
+            "Ashadha",
+            "Sravana"
+          ],
+          "hijri_era": "1444-1445",
+          "hijri_months": [
+            "Dulhajjah",
+            "Muharram"
+          ],
+          "bank_holidays": [
+            8,
+            22
+          ],
+          "public_holidays": [
+            {
+              "day": 17,
+              "title_en": "Karkadaka Vavu",
+              "title_ml": "കർക്കടകവാവ്",
+              "is_public_holiday": true
+            },
+            {
+              "day": 28,
+              "title_en": "Muharram",
+              "title_ml": "മുഹറം",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 3,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, ഗുരുപൂർണ്ണിമ (Guru Poornima)"
+            },
+            {
+              "day": 17,
+              "phase": "amavasi",
+              "label": "കർക്കടകവാവ് (Karkadaka Vavu), അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 3,
+              "event": "Boat Race at Chambakulam / Guru Poornima / St. Thomas Day"
+            },
+            {
+              "day": 16,
+              "event": "Karkadaka Seeveli at Sree Padmanabha Swami Temple"
+            },
+            {
+              "day": 17,
+              "event": "Karkadaka Vavu / Ramayana month begins / Karkadaka Ravisamkramam"
+            },
+            {
+              "day": 28,
+              "event": "Muharram"
+            },
+            {
+              "day": 29,
+              "event": "Samadhi Day of Sree Subhananda Guru"
+            }
+          ]
+        },
+        {
+          "month": 8,
+          "name_en": "August",
+          "name_ml": "ആഗസ്റ്റ്",
+          "kollavarsham": "1198-1199",
+          "malayalam_months": [
+            "Karkadakam (കർക്കടകം)",
+            "Chingam (ചിങ്ങം)"
+          ],
+          "saka_era": "1944-1945",
+          "saka_months": [
+            "Sravana",
+            "Bhadra"
+          ],
+          "hijri_era": "1444-1445",
+          "hijri_months": [
+            "Muharram",
+            "Safar"
+          ],
+          "bank_holidays": [
+            12,
+            15,
+            26,
+            28,
+            29,
+            31
+          ],
+          "public_holidays": [
+            {
+              "day": 15,
+              "title_en": "Independence Day",
+              "title_ml": "സ്വാതന്ത്ര്യദിനം",
+              "is_public_holiday": true
+            },
+            {
+              "day": 28,
+              "title_en": "First Onam / Birthday of Ayyan Kali",
+              "title_ml": "ഒന്നാം ഓണം / അയ്യൻ കാളി ജന്മദിനം",
+              "is_public_holiday": true
+            },
+            {
+              "day": 29,
+              "title_en": "Thiruvonam",
+              "title_ml": "തിരുവോണം",
+              "is_public_holiday": true
+            },
+            {
+              "day": 30,
+              "title_en": "Third Onam",
+              "title_ml": "മൂന്നാം ഓണം",
+              "is_public_holiday": true
+            },
+            {
+              "day": 31,
+              "title_en": "Fourth Onam / Sree Narayana Guru Jayanthi",
+              "title_ml": "നാലാം ഓണം / ശ്രീനാരായണഗുരു ജയന്തി",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 1,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            },
+            {
+              "day": 16,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            },
+            {
+              "day": 30,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, ആവണി അവിട്ടം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "Oushadha Sevanam"
+            },
+            {
+              "day": 9,
+              "event": "Quit India Day"
+            },
+            {
+              "day": 12,
+              "event": "Nehru Trophy Boat Race at Alappuzha"
+            },
+            {
+              "day": 15,
+              "event": "Independence Day"
+            },
+            {
+              "day": 17,
+              "event": "Chinga Ravisamkramam / Avanippirappu / Farmer's Day"
+            },
+            {
+              "day": 28,
+              "event": "First Onam / Birthday of Ayyan Kali"
+            },
+            {
+              "day": 29,
+              "event": "Thiruvonam"
+            },
+            {
+              "day": 30,
+              "event": "Third Onam / Avani Avittam (RH for Brahmin Community) / Raksha Bandhan"
+            },
+            {
+              "day": 31,
+              "event": "Fourth Onam / Sree Narayana Guru Jayanthi"
+            }
+          ]
+        },
+        {
+          "month": 9,
+          "name_en": "September",
+          "name_ml": "സെപ്റ്റംബർ",
+          "kollavarsham": "1198-1199",
+          "malayalam_months": [
+            "Chingam (ചിങ്ങം)",
+            "Kanni (കന്നി)"
+          ],
+          "saka_era": "1944-1945",
+          "saka_months": [
+            "Bhadra",
+            "Aswina"
+          ],
+          "hijri_era": "1444-1445",
+          "hijri_months": [
+            "Safar",
+            "Rabi ul Awwal"
+          ],
+          "bank_holidays": [
+            9,
+            22,
+            23,
+            27
+          ],
+          "public_holidays": [
+            {
+              "day": 6,
+              "title_en": "Sreekrishna Jayanthi",
+              "title_ml": "ശ്രീകൃഷ്ണജയന്തി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 22,
+              "title_en": "Sree Narayana Guru Samadhi Day",
+              "title_ml": "ശ്രീനാരായണഗുരു സമാധി ദിനം",
+              "is_public_holiday": true
+            },
+            {
+              "day": 27,
+              "title_en": "Milad-i-Sherif (Birthday of Prophet Muhammed)",
+              "title_ml": "മിലാഡി-ഷെറീഫ് (നബിദിനം)",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 14,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            },
+            {
+              "day": 29,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 2,
+              "event": "Boat race at Aranmula Uthratathi"
+            },
+            {
+              "day": 5,
+              "event": "Teacher's Day"
+            },
+            {
+              "day": 6,
+              "event": "Sreekrishna Jayanthi / Ashtamirohini"
+            },
+            {
+              "day": 8,
+              "event": "World Literacy Day"
+            },
+            {
+              "day": 17,
+              "event": "Vishwakarma Day (RH for Vishwakarma Community) / Kanni Ravisamkramam"
+            },
+            {
+              "day": 22,
+              "event": "Sree Narayana Guru Samadhi Day"
+            },
+            {
+              "day": 27,
+              "event": "Milad-i-Sherif (Nabi Dinam)"
+            }
+          ]
+        },
+        {
+          "month": 10,
+          "name_en": "October",
+          "name_ml": "ഒക്ടോബർ",
+          "kollavarsham": "1198-1199",
+          "malayalam_months": [
+            "Kanni (കന്നി)",
+            "Thulam (തുലാം)"
+          ],
+          "saka_era": "1944-1945",
+          "saka_months": [
+            "Aswina",
+            "Karthika"
+          ],
+          "hijri_era": "1444-1445",
+          "hijri_months": [
+            "Rabi ul Awwal",
+            "Rabi ul Akhir"
+          ],
+          "bank_holidays": [
+            2,
+            14,
+            23,
+            24,
+            28
+          ],
+          "public_holidays": [
+            {
+              "day": 2,
+              "title_en": "Gandhi Jayanthi",
+              "title_ml": "ഗാന്ധി ജയന്തി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 23,
+              "title_en": "Mahanavami",
+              "title_ml": "മഹാനവമി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 24,
+              "title_en": "Vijayadasami",
+              "title_ml": "വിജയദശമി",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 14,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            },
+            {
+              "day": 28,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 2,
+              "event": "Gandhi Jayanthi"
+            },
+            {
+              "day": 15,
+              "event": "Aswina month, Sarath Rithu and Navarathri begin / World Students Day"
+            },
+            {
+              "day": 17,
+              "event": "Thula Ravisamkramam"
+            },
+            {
+              "day": 22,
+              "event": "Durgashtami / Pooja Vaipu"
+            },
+            {
+              "day": 23,
+              "event": "Mahanavami / Ayudha Pooja"
+            },
+            {
+              "day": 24,
+              "event": "Vijayadasami / Vidyarambham / Pooja Eduppu / U.N. Day"
+            },
+            {
+              "day": 31,
+              "event": "Commemoration Day of Indira Gandhi"
+            }
+          ]
+        },
+        {
+          "month": 11,
+          "name_en": "November",
+          "name_ml": "നവംബർ",
+          "kollavarsham": "1198-1199",
+          "malayalam_months": [
+            "Thulam (തുലാം)",
+            "Vrischikam (വൃശ്ചികം)"
+          ],
+          "saka_era": "1944-1945",
+          "saka_months": [
+            "Karthika",
+            "Agrahayana"
+          ],
+          "hijri_era": "1444-1445",
+          "hijri_months": [
+            "Rabi ul Akhir",
+            "Jamadul Awwal"
+          ],
+          "bank_holidays": [
+            11,
+            25
+          ],
+          "public_holidays": [
+            {
+              "day": 12,
+              "title_en": "Deepavali",
+              "title_ml": "ദീപാവലി",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 13,
+              "phase": "amavasi",
+              "label": "തുലാവാവ് (Thulavavu), അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            },
+            {
+              "day": 27,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, തൃക്കാർത്തിക, ഗുരുനാനാക് ജയന്തി"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "Keralappiravi Day"
+            },
+            {
+              "day": 6,
+              "event": "Mannarassala Ayilyam"
+            },
+            {
+              "day": 12,
+              "event": "Deepavali"
+            },
+            {
+              "day": 13,
+              "event": "Temple Entry Proclamation Day / Thulavavu"
+            },
+            {
+              "day": 14,
+              "event": "Children's Day"
+            },
+            {
+              "day": 16,
+              "event": "Vrischika Ravisamkramam"
+            },
+            {
+              "day": 17,
+              "event": "Sabarimala Mandalakalam begins"
+            },
+            {
+              "day": 24,
+              "event": "Guruvayoor Ekadasi"
+            },
+            {
+              "day": 27,
+              "event": "Thrikkarthika / Guru Nanak Jayanthi"
+            }
+          ]
+        },
+        {
+          "month": 12,
+          "name_en": "December",
+          "name_ml": "ഡിസംബർ",
+          "kollavarsham": "1198-1199",
+          "malayalam_months": [
+            "Vrischikam (വൃശ്ചികം)",
+            "Dhanu (ധനു)"
+          ],
+          "saka_era": "1944-1945",
+          "saka_months": [
+            "Agrahayana",
+            "Pousha"
+          ],
+          "hijri_era": "1444-1445",
+          "hijri_months": [
+            "Jamadul Awwal",
+            "Jamadul Akhir"
+          ],
+          "bank_holidays": [
+            9,
+            23,
+            25
+          ],
+          "public_holidays": [
+            {
+              "day": 25,
+              "title_en": "Christmas",
+              "title_ml": "ക്രിസ്തുമസ്",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 12,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            },
+            {
+              "day": 26,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 6,
+              "event": "Death Anniversary of Dr. B. R. Ambedkar"
+            },
+            {
+              "day": 7,
+              "event": "Flag Day"
+            },
+            {
+              "day": 8,
+              "event": "Thriprayar Ekadasi"
+            },
+            {
+              "day": 10,
+              "event": "Human Rights Day"
+            },
+            {
+              "day": 16,
+              "event": "Dhanu Ravisamkramam"
+            },
+            {
+              "day": 23,
+              "event": "Swargavathil Ekadasi"
+            },
+            {
+              "day": 25,
+              "event": "Christmas"
+            },
+            {
+              "day": 27,
+              "event": "Mandala Pooja at Sabarimala / Mandalakala ends"
+            },
+            {
+              "day": 30,
+              "event": "Sivagiri Pilgrimage begins"
+            },
+            {
+              "day": 31,
+              "event": "New Year Eve"
+            }
+          ]
+        }
+      ]
+    },
+    "2024": {
+      "year": 2024,
+      "kollavarsham_range": "1199-1200",
+      "saka_era_range": "1945-1946",
+      "hijri_era_range": "1445-1446",
+      "months": [
+        {
+          "month": 1,
+          "name_en": "January",
+          "name_ml": "ജനുവരി",
+          "kollavarsham": "1199-1200",
+          "malayalam_months": [
+            "Dhanu (ധനു)",
+            "Makaram (മകരം)"
+          ],
+          "saka_era": "1945-1946",
+          "saka_months": [
+            "Pousha",
+            "Magha"
+          ],
+          "hijri_era": "1445-1446",
+          "hijri_months": [
+            "Jamadul Akhir",
+            "Rajab"
+          ],
+          "bank_holidays": [
+            13,
+            26,
+            27
+          ],
+          "public_holidays": [
+            {
+              "day": 2,
+              "title_en": "Mannam Jayanthi",
+              "title_ml": "മന്നം ജയന്തി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 26,
+              "title_en": "Republic Day",
+              "title_ml": "റിപ്പബ്ലിക് ദിനം",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 11,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            },
+            {
+              "day": 25,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "New Year begins / Sivagiri Pilgrimage ends"
+            },
+            {
+              "day": 2,
+              "event": "Birthday of Mannathu Padmanabhan"
+            },
+            {
+              "day": 6,
+              "event": "Epiphany"
+            },
+            {
+              "day": 11,
+              "event": "Kundara Proclamation Day"
+            },
+            {
+              "day": 12,
+              "event": "National Youth Day"
+            },
+            {
+              "day": 15,
+              "event": "Makaravilakku at Sabarimala / Thaippongal (Local Holiday for 6 districts)"
+            },
+            {
+              "day": 23,
+              "event": "Nethaji Jayanthi"
+            },
+            {
+              "day": 26,
+              "event": "Republic Day / Thaipooyam"
+            },
+            {
+              "day": 30,
+              "event": "Commemoration Day of Mahatma Gandhi / Martyr's Day"
+            }
+          ]
+        },
+        {
+          "month": 2,
+          "name_en": "February",
+          "name_ml": "ഫെബ്രുവരി",
+          "kollavarsham": "1199-1200",
+          "malayalam_months": [
+            "Makaram (മകരം)",
+            "Kumbham (കുംഭം)"
+          ],
+          "saka_era": "1945-1946",
+          "saka_months": [
+            "Magha",
+            "Phalguna"
+          ],
+          "hijri_era": "1445-1446",
+          "hijri_months": [
+            "Rajab",
+            "Shahaban"
+          ],
+          "bank_holidays": [
+            10,
+            24
+          ],
+          "public_holidays": [],
+          "moon_phases": [
+            {
+              "day": 9,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം, മകരവാവ് (Makaravavu)"
+            },
+            {
+              "day": 24,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 9,
+              "event": "Makaravavu / Arat at Aranmula"
+            },
+            {
+              "day": 13,
+              "event": "Kumbha Ravisamkramam"
+            },
+            {
+              "day": 14,
+              "event": "Sreepanchami / Ash Wednesday"
+            },
+            {
+              "day": 16,
+              "event": "Ratha Sapthami"
+            },
+            {
+              "day": 25,
+              "event": "Ponkala at Attukal / Death Anniversary of Mannathu Padmanabhan"
+            }
+          ]
+        },
+        {
+          "month": 3,
+          "name_en": "March",
+          "name_ml": "മാർച്ച്",
+          "kollavarsham": "1199-1200",
+          "malayalam_months": [
+            "Kumbham (കുംഭം)",
+            "Meenam (മീനം)"
+          ],
+          "saka_era": "1945-1946",
+          "saka_months": [
+            "Phalguna",
+            "Chaithra"
+          ],
+          "hijri_era": "1445-1446",
+          "hijri_months": [
+            "Shahaban",
+            "Ramadan"
+          ],
+          "bank_holidays": [
+            8,
+            9,
+            23,
+            29
+          ],
+          "public_holidays": [
+            {
+              "day": 8,
+              "title_en": "Maha Sivarathri",
+              "title_ml": "മഹാശിവരാത്രി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 28,
+              "title_en": "Maundy Thursday",
+              "title_ml": "പെസഹാ വ്യാഴാഴ്ച",
+              "is_public_holiday": true
+            },
+            {
+              "day": 29,
+              "title_en": "Good Friday",
+              "title_ml": "ദുഃഖ വെള്ളിയാഴ്ച",
+              "is_public_holiday": true
+            },
+            {
+              "day": 31,
+              "title_en": "Easter",
+              "title_ml": "ഈസ്റ്റർ",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 10,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            },
+            {
+              "day": 24,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 8,
+              "event": "Maha Sivarathri / International Women's Day"
+            },
+            {
+              "day": 12,
+              "event": "Ayya Vaikunda Swami Birthday (RH for Nadar Community)"
+            },
+            {
+              "day": 14,
+              "event": "Meena Ravisamkramam"
+            },
+            {
+              "day": 24,
+              "event": "Palm Sunday / Painkuni Uthram / Arat at Sabarimala"
+            },
+            {
+              "day": 25,
+              "event": "Holi (Local Holiday for New Delhi Offices)"
+            },
+            {
+              "day": 28,
+              "event": "Maundy Thursday"
+            },
+            {
+              "day": 29,
+              "event": "Good Friday"
+            },
+            {
+              "day": 31,
+              "event": "Easter"
+            }
+          ]
+        },
+        {
+          "month": 4,
+          "name_en": "April",
+          "name_ml": "ഏപ്രിൽ",
+          "kollavarsham": "1199-1200",
+          "malayalam_months": [
+            "Meenam (മീനം)",
+            "Medam (മേടം)"
+          ],
+          "saka_era": "1945-1946",
+          "saka_months": [
+            "Chaithra",
+            "Vaisakha"
+          ],
+          "hijri_era": "1445-1446",
+          "hijri_months": [
+            "Ramadan",
+            "Shawwal"
+          ],
+          "bank_holidays": [
+            1,
+            10,
+            13,
+            27
+          ],
+          "public_holidays": [
+            {
+              "day": 10,
+              "title_en": "Id-ul-Fitr (Ramadan)",
+              "title_ml": "ഈദ്-ഉൽ-ഫിത്തർ (റംസാൻ)",
+              "is_public_holiday": true
+            },
+            {
+              "day": 14,
+              "title_en": "Vishu / Birthday of Dr. B. R. Ambedkar",
+              "title_ml": "വിഷു / ഡോ. ബി. ആർ. അംബേദ്കർ ജയന്തി",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 8,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            },
+            {
+              "day": 23,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, ചിത്രാപൂർണ്ണിമ (Chithra Poornima)"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "Annual closing of Accounts of Commercial & Co-operative Banks"
+            },
+            {
+              "day": 10,
+              "event": "Id-ul-Fitr (Ramadan) / Meena Bharani"
+            },
+            {
+              "day": 13,
+              "event": "Meda Ravisamkramam"
+            },
+            {
+              "day": 14,
+              "event": "Vishu / Birthday of Dr. B. R. Ambedkar"
+            },
+            {
+              "day": 17,
+              "event": "Sree Rama Navami / Pooram at Thrissur"
+            },
+            {
+              "day": 21,
+              "event": "Mahaveera Jayanthi"
+            },
+            {
+              "day": 23,
+              "event": "Pathamudayam / Chithra Poornima / Hanuman Jayanthi"
+            }
+          ]
+        },
+        {
+          "month": 5,
+          "name_en": "May",
+          "name_ml": "മേയ്",
+          "kollavarsham": "1199-1200",
+          "malayalam_months": [
+            "Medam (മേടം)",
+            "Idavam (ഇടവം)"
+          ],
+          "saka_era": "1945-1946",
+          "saka_months": [
+            "Vaisakha",
+            "Jyaishta"
+          ],
+          "hijri_era": "1445-1446",
+          "hijri_months": [
+            "Shawwal",
+            "Dul Qa'dah"
+          ],
+          "bank_holidays": [
+            1,
+            11,
+            25
+          ],
+          "public_holidays": [
+            {
+              "day": 1,
+              "title_en": "May Day",
+              "title_ml": "മേയ് ദിനം",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 7,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            },
+            {
+              "day": 23,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, ബുദ്ധപൂർണ്ണിമ (Budha Poornima)"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "May Day"
+            },
+            {
+              "day": 7,
+              "event": "Samadhi Day of Chattambi Swami"
+            },
+            {
+              "day": 10,
+              "event": "Akshaya Thritheeya"
+            },
+            {
+              "day": 12,
+              "event": "World Mother's Day / Sree Sankaracharya Jayanthi"
+            },
+            {
+              "day": 14,
+              "event": "Idava Ravisamkramam"
+            },
+            {
+              "day": 21,
+              "event": "Commemoration Day of Rajiv Gandhi"
+            },
+            {
+              "day": 23,
+              "event": "Budha Poornima"
+            },
+            {
+              "day": 27,
+              "event": "Commemoration Day of Jawaharlal Nehru"
+            }
+          ]
+        },
+        {
+          "month": 6,
+          "name_en": "June",
+          "name_ml": "ജൂൺ",
+          "kollavarsham": "1199-1200",
+          "malayalam_months": [
+            "Idavam (ഇടവം)",
+            "Mithunam (മിഥുനം)"
+          ],
+          "saka_era": "1945-1946",
+          "saka_months": [
+            "Jyaishta",
+            "Ashadha"
+          ],
+          "hijri_era": "1445-1446",
+          "hijri_months": [
+            "Dul Qa'dah",
+            "Dulhajjah"
+          ],
+          "bank_holidays": [
+            8,
+            17,
+            22
+          ],
+          "public_holidays": [
+            {
+              "day": 17,
+              "title_en": "Id-ul-Adha (Bakrid)",
+              "title_ml": "ഈദ്-ഉൽ-അദ്ഹ (ബക്രീദ്)",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 6,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            },
+            {
+              "day": 21,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 15,
+              "event": "Mithuna Ravisamkramam"
+            },
+            {
+              "day": 17,
+              "event": "Id-ul-Adha (Bakrid)"
+            },
+            {
+              "day": 18,
+              "event": "Death Anniversary of Ayyan Kali"
+            },
+            {
+              "day": 19,
+              "event": "P. N. Panicker Commemoration Day / Reading Day"
+            },
+            {
+              "day": 21,
+              "event": "World Yoga Day"
+            },
+            {
+              "day": 22,
+              "event": "Boat Race at Chambakulam"
+            }
+          ]
+        },
+        {
+          "month": 7,
+          "name_en": "July",
+          "name_ml": "ജൂലൈ",
+          "kollavarsham": "1199-1200",
+          "malayalam_months": [
+            "Mithunam (മിഥുനം)",
+            "Karkadakam (കർക്കടകം)"
+          ],
+          "saka_era": "1945-1946",
+          "saka_months": [
+            "Ashadha",
+            "Sravana"
+          ],
+          "hijri_era": "1445-1446",
+          "hijri_months": [
+            "Dulhajjah",
+            "Muharram"
+          ],
+          "bank_holidays": [
+            13,
+            27
+          ],
+          "public_holidays": [
+            {
+              "day": 16,
+              "title_en": "Muharram",
+              "title_ml": "മുഹറം",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 5,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            },
+            {
+              "day": 21,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, ഗുരുപൂർണ്ണിമ (Guru Poornima)"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 3,
+              "event": "St. Thomas Day"
+            },
+            {
+              "day": 16,
+              "event": "Muharram"
+            },
+            {
+              "day": 17,
+              "event": "Karkadaka Ravisamkramam / Harisayana Ekadasi"
+            },
+            {
+              "day": 21,
+              "event": "Guru Poornima"
+            },
+            {
+              "day": 31,
+              "event": "Oushadha Sevanam"
+            }
+          ]
+        },
+        {
+          "month": 8,
+          "name_en": "August",
+          "name_ml": "ആഗസ്റ്റ്",
+          "kollavarsham": "1199-1200",
+          "malayalam_months": [
+            "Karkadakam (കർക്കടകം)",
+            "Chingam (ചിങ്ങം)"
+          ],
+          "saka_era": "1945-1946",
+          "saka_months": [
+            "Sravana",
+            "Bhadra"
+          ],
+          "hijri_era": "1445-1446",
+          "hijri_months": [
+            "Muharram",
+            "Safar"
+          ],
+          "bank_holidays": [
+            10,
+            15,
+            20,
+            24
+          ],
+          "public_holidays": [
+            {
+              "day": 3,
+              "title_en": "Karkadaka Vavu",
+              "title_ml": "കർക്കടകവാവ്",
+              "is_public_holiday": true
+            },
+            {
+              "day": 15,
+              "title_en": "Independence Day",
+              "title_ml": "സ്വാതന്ത്ര്യദിനം",
+              "is_public_holiday": true
+            },
+            {
+              "day": 20,
+              "title_en": "Sree Narayana Guru Jayanthi",
+              "title_ml": "ശ്രീനാരായണഗുരു ജയന്തി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 26,
+              "title_en": "Sreekrishna Jayanthi",
+              "title_ml": "ശ്രീകൃഷ്ണജയന്തി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 28,
+              "title_en": "Birthday of Ayyan Kali",
+              "title_ml": "അയ്യൻ കാളി ജന്മദിനം",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 3,
+              "phase": "amavasi",
+              "label": "കർക്കടകവാവ് (Karkadaka Vavu), അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            },
+            {
+              "day": 19,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, ആവണി അവിട്ടം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 3,
+              "event": "Karkadaka Vavu"
+            },
+            {
+              "day": 9,
+              "event": "Quit India Day"
+            },
+            {
+              "day": 10,
+              "event": "Nehru Trophy Boat Race at Alappuzha"
+            },
+            {
+              "day": 15,
+              "event": "Independence Day"
+            },
+            {
+              "day": 16,
+              "event": "Chinga Ravisamkramam"
+            },
+            {
+              "day": 17,
+              "event": "Avanippirappu / Farmer's Day"
+            },
+            {
+              "day": 19,
+              "event": "Avani Avittam (RH for Brahmin Community) / Raksha Bandhan"
+            },
+            {
+              "day": 20,
+              "event": "Sree Narayana Guru Jayanthi"
+            },
+            {
+              "day": 26,
+              "event": "Sreekrishna Jayanthi / Ashtamirohini"
+            },
+            {
+              "day": 28,
+              "event": "Birthday of Ayyan Kali"
+            }
+          ]
+        },
+        {
+          "month": 9,
+          "name_en": "September",
+          "name_ml": "സെപ്റ്റംബർ",
+          "kollavarsham": "1199-1200",
+          "malayalam_months": [
+            "Chingam (ചിങ്ങം)",
+            "Kanni (കന്നി)"
+          ],
+          "saka_era": "1945-1946",
+          "saka_months": [
+            "Bhadra",
+            "Aswina"
+          ],
+          "hijri_era": "1445-1446",
+          "hijri_months": [
+            "Safar",
+            "Rabi ul Awwal"
+          ],
+          "bank_holidays": [
+            14,
+            16,
+            21,
+            28
+          ],
+          "public_holidays": [
+            {
+              "day": 14,
+              "title_en": "First Onam",
+              "title_ml": "ഒന്നാം ഓണം",
+              "is_public_holiday": true
+            },
+            {
+              "day": 15,
+              "title_en": "Thiruvonam",
+              "title_ml": "തിരുവോണം",
+              "is_public_holiday": true
+            },
+            {
+              "day": 16,
+              "title_en": "Third Onam / Milad-i-Sherif (Nabi Dinam)",
+              "title_ml": "മൂന്നാം ഓണം / മിലാഡി-ഷെറീഫ് (നബിദിനം)",
+              "is_public_holiday": true
+            },
+            {
+              "day": 17,
+              "title_en": "Fourth Onam",
+              "title_ml": "നാലാം ഓണം",
+              "is_public_holiday": true
+            },
+            {
+              "day": 21,
+              "title_en": "Sree Narayana Guru Samadhi Day",
+              "title_ml": "ശ്രീനാരായണഗുരു സമാധി ദിനം",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 2,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            },
+            {
+              "day": 17,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 5,
+              "event": "Teacher's Day"
+            },
+            {
+              "day": 7,
+              "event": "Vinayaka Chathurthi"
+            },
+            {
+              "day": 14,
+              "event": "First Onam"
+            },
+            {
+              "day": 15,
+              "event": "Thiruvonam"
+            },
+            {
+              "day": 16,
+              "event": "Third Onam / Milad-i-Sherif / Kanni Ravisamkramam"
+            },
+            {
+              "day": 17,
+              "event": "Fourth Onam / Vishwakarma Day (RH for Vishwakarma Community)"
+            },
+            {
+              "day": 18,
+              "event": "Boat race at Aranmula Uthratathi"
+            },
+            {
+              "day": 21,
+              "event": "Sree Narayana Guru Samadhi Day"
+            }
+          ]
+        },
+        {
+          "month": 10,
+          "name_en": "October",
+          "name_ml": "ഒക്ടോബർ",
+          "kollavarsham": "1199-1200",
+          "malayalam_months": [
+            "Kanni (കന്നി)",
+            "Thulam (തുലാം)"
+          ],
+          "saka_era": "1945-1946",
+          "saka_months": [
+            "Aswina",
+            "Karthika"
+          ],
+          "hijri_era": "1445-1446",
+          "hijri_months": [
+            "Rabi ul Awwal",
+            "Rabi ul Akhir"
+          ],
+          "bank_holidays": [
+            2,
+            12,
+            26,
+            31
+          ],
+          "public_holidays": [
+            {
+              "day": 2,
+              "title_en": "Gandhi Jayanthi",
+              "title_ml": "ഗാന്ധി ജയന്തി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 12,
+              "title_en": "Mahanavami",
+              "title_ml": "മഹാനവമി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 13,
+              "title_en": "Vijayadasami",
+              "title_ml": "വിജയദശമി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 31,
+              "title_en": "Deepavali",
+              "title_ml": "ദീപാവലി",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 2,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            },
+            {
+              "day": 17,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 2,
+              "event": "Gandhi Jayanthi"
+            },
+            {
+              "day": 11,
+              "event": "Durgashtami / Pooja Vaipu"
+            },
+            {
+              "day": 12,
+              "event": "Mahanavami / Ayudha Pooja"
+            },
+            {
+              "day": 13,
+              "event": "Vijayadasami / Vidyarambham / Pooja Eduppu"
+            },
+            {
+              "day": 17,
+              "event": "Thula Ravisamkramam"
+            },
+            {
+              "day": 24,
+              "event": "U.N. Day"
+            },
+            {
+              "day": 31,
+              "event": "Deepavali / Commemoration Day of Indira Gandhi"
+            }
+          ]
+        },
+        {
+          "month": 11,
+          "name_en": "November",
+          "name_ml": "നവംബർ",
+          "kollavarsham": "1199-1200",
+          "malayalam_months": [
+            "Thulam (തുലാം)",
+            "Vrischikam (വൃശ്ചികം)"
+          ],
+          "saka_era": "1945-1946",
+          "saka_months": [
+            "Karthika",
+            "Agrahayana"
+          ],
+          "hijri_era": "1445-1446",
+          "hijri_months": [
+            "Rabi ul Akhir",
+            "Jamadul Awwal"
+          ],
+          "bank_holidays": [
+            9,
+            23
+          ],
+          "public_holidays": [],
+          "moon_phases": [
+            {
+              "day": 1,
+              "phase": "amavasi",
+              "label": "തുലാവാവ് (Thulavavu), അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            },
+            {
+              "day": 15,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, ഗുരുനാനാക് ജയന്തി"
+            },
+            {
+              "day": 30,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "Keralappiravi Day / Thulavavu"
+            },
+            {
+              "day": 12,
+              "event": "Temple Entry Proclamation Day"
+            },
+            {
+              "day": 14,
+              "event": "Children's Day"
+            },
+            {
+              "day": 15,
+              "event": "Guru Nanak Jayanthi"
+            },
+            {
+              "day": 16,
+              "event": "Vrischika Ravisamkramam / Sabarimala Mandalakalam begins"
+            },
+            {
+              "day": 26,
+              "event": "Thriprayar Ekadasi"
+            }
+          ]
+        },
+        {
+          "month": 12,
+          "name_en": "December",
+          "name_ml": "ഡിസംബർ",
+          "kollavarsham": "1199-1200",
+          "malayalam_months": [
+            "Vrischikam (വൃശ്ചികം)",
+            "Dhanu (ധനു)"
+          ],
+          "saka_era": "1945-1946",
+          "saka_months": [
+            "Agrahayana",
+            "Pousha"
+          ],
+          "hijri_era": "1445-1446",
+          "hijri_months": [
+            "Jamadul Awwal",
+            "Jamadul Akhir"
+          ],
+          "bank_holidays": [
+            14,
+            25,
+            28
+          ],
+          "public_holidays": [
+            {
+              "day": 25,
+              "title_en": "Christmas",
+              "title_ml": "ക്രിസ്തുമസ്",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 15,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            },
+            {
+              "day": 30,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 6,
+              "event": "Death Anniversary of Dr. B. R. Ambedkar"
+            },
+            {
+              "day": 7,
+              "event": "Flag Day"
+            },
+            {
+              "day": 10,
+              "event": "Human Rights Day"
+            },
+            {
+              "day": 11,
+              "event": "Guruvayoor Ekadasi"
+            },
+            {
+              "day": 15,
+              "event": "Dhanu Ravisamkramam"
+            },
+            {
+              "day": 25,
+              "event": "Christmas"
+            },
+            {
+              "day": 26,
+              "event": "Swargavathil Ekadasi / Mandala Pooja at Sabarimala"
+            },
+            {
+              "day": 30,
+              "event": "Sivagiri Pilgrimage begins"
+            },
+            {
+              "day": 31,
+              "event": "New Year Eve"
+            }
+          ]
+        }
+      ]
+    },
+    "2025": {
+      "year": 2025,
+      "kollavarsham_range": "1200-1201",
+      "saka_era_range": "1946-1947",
+      "hijri_era_range": "1446-1447",
+      "months": [
+        {
+          "month": 1,
+          "name_en": "January",
+          "name_ml": "ജനുവരി",
+          "kollavarsham": "1200-1201",
+          "malayalam_months": [
+            "Dhanu (ധനു)",
+            "Makaram (മകരം)"
+          ],
+          "saka_era": "1946-1947",
+          "saka_months": [
+            "Pousha",
+            "Magha"
+          ],
+          "hijri_era": "1446-1447",
+          "hijri_months": [
+            "Jamadul Akhir",
+            "Rajab",
+            "Shahaban"
+          ],
+          "bank_holidays": [
+            11,
+            25
+          ],
+          "public_holidays": [
+            {
+              "day": 2,
+              "title_en": "Mannam Jayanthi",
+              "title_ml": "മന്നം ജയന്തി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 26,
+              "title_en": "Republic Day",
+              "title_ml": "റിപ്പബ്ലിക് ദിനം",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 13,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            },
+            {
+              "day": 29,
+              "phase": "amavasi",
+              "label": "മകരവാവ് (Makaravavu), അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "New Year begins / Sivagiri Pilgrimage ends"
+            },
+            {
+              "day": 2,
+              "event": "Birthday of Mannathu Padmanabhan"
+            },
+            {
+              "day": 6,
+              "event": "Epiphany"
+            },
+            {
+              "day": 10,
+              "event": "Swargavathil Ekadasi"
+            },
+            {
+              "day": 11,
+              "event": "Kundara Proclamation Day"
+            },
+            {
+              "day": 12,
+              "event": "National Youth Day"
+            },
+            {
+              "day": 14,
+              "event": "Makaravilakku at Sabarimala / Thaippongal (Local Holiday for 6 districts) / Makara Ravisamkramam"
+            },
+            {
+              "day": 23,
+              "event": "Nethaji Jayanthi"
+            },
+            {
+              "day": 26,
+              "event": "Republic Day"
+            },
+            {
+              "day": 29,
+              "event": "Makaravavu / Arat at Aranmula"
+            },
+            {
+              "day": 30,
+              "event": "Commemoration Day of Mahatma Gandhi / Martyr's Day"
+            }
+          ]
+        },
+        {
+          "month": 2,
+          "name_en": "February",
+          "name_ml": "ഫെബ്രുവരി",
+          "kollavarsham": "1200-1201",
+          "malayalam_months": [
+            "Makaram (മകരം)",
+            "Kumbham (കുംഭം)"
+          ],
+          "saka_era": "1946-1947",
+          "saka_months": [
+            "Magha",
+            "Phalguna"
+          ],
+          "hijri_era": "1446-1447",
+          "hijri_months": [
+            "Shahaban"
+          ],
+          "bank_holidays": [
+            8,
+            22,
+            26
+          ],
+          "public_holidays": [
+            {
+              "day": 26,
+              "title_en": "Maha Sivarathri",
+              "title_ml": "മഹാശിവരാത്രി",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 12,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, മാഘപൂർണ്ണിമ"
+            },
+            {
+              "day": 27,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 2,
+              "event": "Sreepanchami"
+            },
+            {
+              "day": 11,
+              "event": "Thaipooyam"
+            },
+            {
+              "day": 12,
+              "event": "Guru Ravidas Jayanthi / Kumbha Ravisamkramam"
+            },
+            {
+              "day": 25,
+              "event": "Death Anniversary of Mannathu Padmanabhan"
+            },
+            {
+              "day": 26,
+              "event": "Maha Sivarathri"
+            },
+            {
+              "day": 27,
+              "event": "Ulsavam begins at Ettumanoor"
+            },
+            {
+              "day": 28,
+              "event": "Phalguna Month begins"
+            }
+          ]
+        },
+        {
+          "month": 3,
+          "name_en": "March",
+          "name_ml": "മാർച്ച്",
+          "kollavarsham": "1200-1201",
+          "malayalam_months": [
+            "Kumbham (കുംഭം)",
+            "Meenam (മീനം)"
+          ],
+          "saka_era": "1946-1947",
+          "saka_months": [
+            "Phalguna",
+            "Chaithra"
+          ],
+          "hijri_era": "1446-1447",
+          "hijri_months": [
+            "Shahaban",
+            "Ramadan",
+            "Shawwal"
+          ],
+          "bank_holidays": [
+            8,
+            22,
+            31
+          ],
+          "public_holidays": [
+            {
+              "day": 31,
+              "title_en": "Id-ul-Fitr (Ramadan)",
+              "title_ml": "ഈദ്-ഉൽ-ഫിത്തർ (റംസാൻ)",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 14,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            },
+            {
+              "day": 29,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "Sreeramakrishna Jayanthi"
+            },
+            {
+              "day": 3,
+              "event": "Poonthanam Day / Ayya Vaikunda Swami Birthday (RH for Nadar Community)"
+            },
+            {
+              "day": 5,
+              "event": "Ulsavam begins at Attukal / Ash Wednesday"
+            },
+            {
+              "day": 8,
+              "event": "Arat at Ettumanoor / International Women's Day"
+            },
+            {
+              "day": 13,
+              "event": "Ponkala at Attukal (Local Holiday for TVPM)"
+            },
+            {
+              "day": 14,
+              "event": "Meena Ravisamkramam / Holi (Local Holiday for New Delhi Offices)"
+            },
+            {
+              "day": 19,
+              "event": "Arat at Guruvayoor"
+            },
+            {
+              "day": 30,
+              "event": "Chaithra month and Vasantha Rithu begin"
+            },
+            {
+              "day": 31,
+              "event": "Id-ul-Fitr (Ramadan) / Veda Vyasa Jayanthi"
+            }
+          ]
+        },
+        {
+          "month": 4,
+          "name_en": "April",
+          "name_ml": "ഏപ്രിൽ",
+          "kollavarsham": "1200-1201",
+          "malayalam_months": [
+            "Meenam (മീനം)",
+            "Medam (മേടം)"
+          ],
+          "saka_era": "1946-1947",
+          "saka_months": [
+            "Chaithra",
+            "Vaisakha"
+          ],
+          "hijri_era": "1446-1447",
+          "hijri_months": [
+            "Shawwal",
+            "Dul Qa'dah"
+          ],
+          "bank_holidays": [
+            1,
+            12,
+            14,
+            18,
+            26
+          ],
+          "public_holidays": [
+            {
+              "day": 14,
+              "title_en": "Vishu / Birthday of Dr. B. R. Ambedkar",
+              "title_ml": "വിഷു / ഡോ. ബി. ആർ. അംബേദ്കർ ജയന്തി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 17,
+              "title_en": "Maundy Thursday",
+              "title_ml": "പെസഹാ വ്യാഴാഴ്ച",
+              "is_public_holiday": true
+            },
+            {
+              "day": 18,
+              "title_en": "Good Friday",
+              "title_ml": "ദുഃഖ വെള്ളിയാഴ്ച",
+              "is_public_holiday": true
+            },
+            {
+              "day": 20,
+              "title_en": "Easter",
+              "title_ml": "ഈസ്റ്റർ",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 12,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, ചിത്രാപൂർണ്ണിമ (Chithra Poornima)"
+            },
+            {
+              "day": 27,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "Annual closing of Accounts of Commercial & Co-operative Banks"
+            },
+            {
+              "day": 10,
+              "event": "Mahaveera Jayanthi"
+            },
+            {
+              "day": 11,
+              "event": "Painkuni Uthram / Arat at Sabarimala"
+            },
+            {
+              "day": 13,
+              "event": "Palm Sunday"
+            },
+            {
+              "day": 14,
+              "event": "Vishu / Birthday of Dr. B. R. Ambedkar / Meda Ravisamkramam"
+            },
+            {
+              "day": 17,
+              "event": "Maundy Thursday"
+            },
+            {
+              "day": 18,
+              "event": "Good Friday"
+            },
+            {
+              "day": 20,
+              "event": "Easter"
+            },
+            {
+              "day": 23,
+              "event": "Pathamudayam"
+            },
+            {
+              "day": 30,
+              "event": "Akshaya Thritheeya"
+            }
+          ]
+        },
+        {
+          "month": 5,
+          "name_en": "May",
+          "name_ml": "മേയ്",
+          "kollavarsham": "1200-1201",
+          "malayalam_months": [
+            "Medam (മേടം)",
+            "Idavam (ഇടവം)"
+          ],
+          "saka_era": "1946-1947",
+          "saka_months": [
+            "Vaisakha",
+            "Jyaishta"
+          ],
+          "hijri_era": "1446-1447",
+          "hijri_months": [
+            "Dul Qa'dah",
+            "Dulhajjah"
+          ],
+          "bank_holidays": [
+            1,
+            10,
+            24
+          ],
+          "public_holidays": [
+            {
+              "day": 1,
+              "title_en": "May Day",
+              "title_ml": "മേയ് ദിനം",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 12,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, ബുദ്ധപൂർണ്ണിമ (Budha Poornima)"
+            },
+            {
+              "day": 26,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "May Day"
+            },
+            {
+              "day": 5,
+              "event": "Perunnal at Edathua Church (5-7)"
+            },
+            {
+              "day": 6,
+              "event": "Pooram at Thrissur"
+            },
+            {
+              "day": 11,
+              "event": "World Mother's Day"
+            },
+            {
+              "day": 12,
+              "event": "Budha Poornima"
+            },
+            {
+              "day": 15,
+              "event": "Idava Ravisamkramam"
+            },
+            {
+              "day": 18,
+              "event": "Arat at Irinjalakuda Koodal Manikyam Temple"
+            },
+            {
+              "day": 21,
+              "event": "Commemoration Day of Rajiv Gandhi"
+            },
+            {
+              "day": 27,
+              "event": "Commemoration Day of Jawaharlal Nehru"
+            }
+          ]
+        },
+        {
+          "month": 6,
+          "name_en": "June",
+          "name_ml": "ജൂൺ",
+          "kollavarsham": "1200-1201",
+          "malayalam_months": [
+            "Idavam (ഇടവം)",
+            "Mithunam (മിഥുനം)"
+          ],
+          "saka_era": "1946-1947",
+          "saka_months": [
+            "Jyaishta",
+            "Ashadha"
+          ],
+          "hijri_era": "1446-1447",
+          "hijri_months": [
+            "Dulhajjah",
+            "Muharram"
+          ],
+          "bank_holidays": [
+            6,
+            14,
+            28
+          ],
+          "public_holidays": [
+            {
+              "day": 6,
+              "title_en": "Id-ul-Adha (Bakrid)",
+              "title_ml": "ഈദ്-ഉൽ-അദ്ഹ (ബക്രീദ്)",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 11,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            },
+            {
+              "day": 25,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 6,
+              "event": "Id-ul-Adha (Bakrid)"
+            },
+            {
+              "day": 15,
+              "event": "Mithuna Ravisamkramam"
+            },
+            {
+              "day": 18,
+              "event": "Death Anniversary of Ayyan Kali"
+            },
+            {
+              "day": 19,
+              "event": "P. N. Panicker Commemoration Day / Reading Day"
+            },
+            {
+              "day": 21,
+              "event": "World Yoga Day"
+            }
+          ]
+        },
+        {
+          "month": 7,
+          "name_en": "July",
+          "name_ml": "ജൂലൈ",
+          "kollavarsham": "1200-1201",
+          "malayalam_months": [
+            "Mithunam (മിഥുനം)",
+            "Karkadakam (കർക്കടകം)"
+          ],
+          "saka_era": "1946-1947",
+          "saka_months": [
+            "Ashadha",
+            "Sravana"
+          ],
+          "hijri_era": "1446-1447",
+          "hijri_months": [
+            "Muharram",
+            "Safar"
+          ],
+          "bank_holidays": [
+            12,
+            26
+          ],
+          "public_holidays": [
+            {
+              "day": 6,
+              "title_en": "Muharram",
+              "title_ml": "മുഹറം",
+              "is_public_holiday": true
+            },
+            {
+              "day": 24,
+              "title_en": "Karkadaka Vavu",
+              "title_ml": "കർക്കടകവാവ്",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 10,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, ഗുരുപൂർണ്ണിമ (Guru Poornima)"
+            },
+            {
+              "day": 24,
+              "phase": "amavasi",
+              "label": "കർക്കടകവാവ് (Karkadaka Vavu), അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 3,
+              "event": "St. Thomas Day"
+            },
+            {
+              "day": 6,
+              "event": "Muharram"
+            },
+            {
+              "day": 9,
+              "event": "Boat Race at Chambakulam"
+            },
+            {
+              "day": 10,
+              "event": "Guru Poornima"
+            },
+            {
+              "day": 16,
+              "event": "Karkadaka Ravisamkramam / Karkadaka Seeveli"
+            },
+            {
+              "day": 24,
+              "event": "Karkadaka Vavu"
+            },
+            {
+              "day": 29,
+              "event": "Samadhi Day of Sree Subhananda Guru"
+            }
+          ]
+        },
+        {
+          "month": 8,
+          "name_en": "August",
+          "name_ml": "ആഗസ്റ്റ്",
+          "kollavarsham": "1200-1201",
+          "malayalam_months": [
+            "Karkadakam (കർക്കടകം)",
+            "Chingam (ചിങ്ങം)"
+          ],
+          "saka_era": "1946-1947",
+          "saka_months": [
+            "Sravana",
+            "Bhadra"
+          ],
+          "hijri_era": "1446-1447",
+          "hijri_months": [
+            "Safar",
+            "Rabee'ul Awwal"
+          ],
+          "bank_holidays": [
+            9,
+            15,
+            23
+          ],
+          "public_holidays": [
+            {
+              "day": 15,
+              "title_en": "Independence Day",
+              "title_ml": "സ്വാതന്ത്ര്യദിനം",
+              "is_public_holiday": true
+            },
+            {
+              "day": 28,
+              "title_en": "Birthday of Ayyan Kali",
+              "title_ml": "അയ്യൻ കാളി ജന്മദിനം",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 9,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, ആവണി അവിട്ടം"
+            },
+            {
+              "day": 23,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 9,
+              "event": "Quit India Day / Nehru Trophy Boat Race at Alappuzha / Avani Avittam (RH for Brahmin Community)"
+            },
+            {
+              "day": 15,
+              "event": "Independence Day"
+            },
+            {
+              "day": 17,
+              "event": "Chinga Ravisamkramam / Avanippirappu / Farmer's Day"
+            },
+            {
+              "day": 27,
+              "event": "Vinayaka Chathurthi"
+            },
+            {
+              "day": 28,
+              "event": "Birthday of Ayyan Kali"
+            },
+            {
+              "day": 29,
+              "event": "National Sports Day"
+            }
+          ]
+        },
+        {
+          "month": 9,
+          "name_en": "September",
+          "name_ml": "സെപ്റ്റംബർ",
+          "kollavarsham": "1200-1201",
+          "malayalam_months": [
+            "Chingam (ചിങ്ങം)",
+            "Kanni (കന്നി)"
+          ],
+          "saka_era": "1946-1947",
+          "saka_months": [
+            "Bhadra",
+            "Aswina"
+          ],
+          "hijri_era": "1446-1447",
+          "hijri_months": [
+            "Rabee'ul Awwal",
+            "Rabee'ul Akhir"
+          ],
+          "bank_holidays": [
+            4,
+            5,
+            13,
+            27
+          ],
+          "public_holidays": [
+            {
+              "day": 4,
+              "title_en": "First Onam",
+              "title_ml": "ഒന്നാം ഓണം",
+              "is_public_holiday": true
+            },
+            {
+              "day": 5,
+              "title_en": "Thiruvonam / Milad-i-Sherif (Nabi Dinam)",
+              "title_ml": "തിരുവോണം / മിലാഡി-ഷെറീഫ് (നബിദിനം)",
+              "is_public_holiday": true
+            },
+            {
+              "day": 6,
+              "title_en": "Third Onam",
+              "title_ml": "മൂന്നാം ഓണം",
+              "is_public_holiday": true
+            },
+            {
+              "day": 7,
+              "title_en": "Fourth Onam / Sree Narayana Guru Jayanthi",
+              "title_ml": "നാലാം ഓണം / ശ്രീനാരായണഗുരു ജയന്തി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 14,
+              "title_en": "Sreekrishna Jayanthi",
+              "title_ml": "ശ്രീകൃഷ്ണജയന്തി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 21,
+              "title_en": "Sree Narayana Guru Samadhi Day",
+              "title_ml": "ശ്രീനാരായണഗുരു സമാധി ദിനം",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 7,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            },
+            {
+              "day": 21,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 4,
+              "event": "First Onam"
+            },
+            {
+              "day": 5,
+              "event": "Thiruvonam / Milad-i-Sherif / Teacher's Day"
+            },
+            {
+              "day": 6,
+              "event": "Third Onam"
+            },
+            {
+              "day": 7,
+              "event": "Fourth Onam / Sree Narayana Guru Jayanthi"
+            },
+            {
+              "day": 8,
+              "event": "World Literacy Day"
+            },
+            {
+              "day": 9,
+              "event": "Boat race at Aranmula Uthratathi"
+            },
+            {
+              "day": 12,
+              "event": "Chattambiswami Jayanthi"
+            },
+            {
+              "day": 14,
+              "event": "Sreekrishna Jayanthi / Ashtamirohini"
+            },
+            {
+              "day": 16,
+              "event": "Kanni Ravisamkramam"
+            },
+            {
+              "day": 17,
+              "event": "Vishwakarma Day (RH for Vishwakarma Community)"
+            },
+            {
+              "day": 21,
+              "event": "Sree Narayana Guru Samadhi Day"
+            },
+            {
+              "day": 22,
+              "event": "Navarathri begins"
+            },
+            {
+              "day": 29,
+              "event": "Pooja Vaipu"
+            },
+            {
+              "day": 30,
+              "event": "Durgashtami"
+            }
+          ]
+        },
+        {
+          "month": 10,
+          "name_en": "October",
+          "name_ml": "ഒക്ടോബർ",
+          "kollavarsham": "1200-1201",
+          "malayalam_months": [
+            "Kanni (കന്നി)",
+            "Thulam (തുലാം)"
+          ],
+          "saka_era": "1946-1947",
+          "saka_months": [
+            "Aswina",
+            "Karthika"
+          ],
+          "hijri_era": "1446-1447",
+          "hijri_months": [
+            "Rabee'ul Akhir",
+            "Jamadul Awwal"
+          ],
+          "bank_holidays": [
+            1,
+            2,
+            11,
+            20,
+            25
+          ],
+          "public_holidays": [
+            {
+              "day": 1,
+              "title_en": "Mahanavami",
+              "title_ml": "മഹാനവമി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 2,
+              "title_en": "Gandhi Jayanthi / Vijayadasami",
+              "title_ml": "ഗാന്ധി ജയന്തി / വിജയദശമി",
+              "is_public_holiday": true
+            },
+            {
+              "day": 20,
+              "title_en": "Deepavali",
+              "title_ml": "ദീപാവലി",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 7,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ"
+            },
+            {
+              "day": 21,
+              "phase": "amavasi",
+              "label": "തുലാവാവ് (Thulavavu), അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "Mahanavami / Ayudha Pooja"
+            },
+            {
+              "day": 2,
+              "event": "Gandhi Jayanthi / Vijayadasami / Vidyarambham"
+            },
+            {
+              "day": 17,
+              "event": "Thula Ravisamkramam"
+            },
+            {
+              "day": 20,
+              "event": "Deepavali"
+            },
+            {
+              "day": 21,
+              "event": "Thulavavu"
+            },
+            {
+              "day": 24,
+              "event": "U.N. Day"
+            },
+            {
+              "day": 31,
+              "event": "Commemoration Day of Indira Gandhi"
+            }
+          ]
+        },
+        {
+          "month": 11,
+          "name_en": "November",
+          "name_ml": "നവംബർ",
+          "kollavarsham": "1200-1201",
+          "malayalam_months": [
+            "Thulam (തുലാം)",
+            "Vrischikam (വൃശ്ചികം)"
+          ],
+          "saka_era": "1946-1947",
+          "saka_months": [
+            "Karthika",
+            "Agrahayana"
+          ],
+          "hijri_era": "1446-1447",
+          "hijri_months": [
+            "Jamadul Awwal",
+            "Jamadul Akhir"
+          ],
+          "bank_holidays": [
+            8,
+            22
+          ],
+          "public_holidays": [],
+          "moon_phases": [
+            {
+              "day": 5,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, ഗുരുനാനാക് ജയന്തി"
+            },
+            {
+              "day": 20,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "Keralappiravi Day"
+            },
+            {
+              "day": 5,
+              "event": "Guru Nanak Jayanthi"
+            },
+            {
+              "day": 12,
+              "event": "Mannarassala Ayilyam"
+            },
+            {
+              "day": 13,
+              "event": "Temple Entry Proclamation Day"
+            },
+            {
+              "day": 14,
+              "event": "Children's Day"
+            },
+            {
+              "day": 16,
+              "event": "Vrischika Ravisamkramam"
+            },
+            {
+              "day": 17,
+              "event": "Sabarimala Mandalakalam begins"
+            }
+          ]
+        },
+        {
+          "month": 12,
+          "name_en": "December",
+          "name_ml": "ഡിസംബർ",
+          "kollavarsham": "1200-1201",
+          "malayalam_months": [
+            "Vrischikam (വൃശ്ചികം)",
+            "Dhanu (ധനു)"
+          ],
+          "saka_era": "1946-1947",
+          "saka_months": [
+            "Agrahayana",
+            "Pousha"
+          ],
+          "hijri_era": "1446-1447",
+          "hijri_months": [
+            "Jamadul Akhir",
+            "Rajab"
+          ],
+          "bank_holidays": [
+            13,
+            25,
+            27
+          ],
+          "public_holidays": [
+            {
+              "day": 25,
+              "title_en": "Christmas",
+              "title_ml": "ക്രിസ്തുമസ്",
+              "is_public_holiday": true
+            }
+          ],
+          "moon_phases": [
+            {
+              "day": 4,
+              "phase": "pournami",
+              "label": "പൗർണ്ണമാസി ഒരിക്കൽ, തൃക്കാർത്തിക"
+            },
+            {
+              "day": 19,
+              "phase": "amavasi",
+              "label": "അമാവാസി ഒരിക്കൽ, ശ്രാദ്ധം"
+            }
+          ],
+          "notable_events": [
+            {
+              "day": 1,
+              "event": "Guruvayoor Ekadasi"
+            },
+            {
+              "day": 4,
+              "event": "Thrikkarthika"
+            },
+            {
+              "day": 6,
+              "event": "Death Anniversary of Dr. B. R. Ambedkar"
+            },
+            {
+              "day": 7,
+              "event": "Flag Day"
+            },
+            {
+              "day": 10,
+              "event": "Human Rights Day"
+            },
+            {
+              "day": 16,
+              "event": "Dhanu Ravisamkramam"
+            },
+            {
+              "day": 25,
+              "event": "Christmas"
+            },
+            {
+              "day": 27,
+              "event": "Mandala Pooja at Sabarimala / Mandalakala ends"
+            },
+            {
+              "day": 30,
+              "event": "Sivagiri Pilgrimage begins"
+            },
+            {
+              "day": 31,
+              "event": "Swargavathil Ekadasi / New Year Eve"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

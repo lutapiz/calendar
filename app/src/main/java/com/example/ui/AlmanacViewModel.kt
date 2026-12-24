@@ -57,7 +57,8 @@ class AlmanacViewModel(
 ) : ViewModel() {
 
     private val initialToday = CalendarDate.today().let {
-        if (it.year in 2026..2027) it else CalendarDate(2026, 12, 21)
+        if (it.year in KeralaCalendarRepository.MIN_YEAR..KeralaCalendarRepository.MAX_YEAR) it
+        else CalendarDate(2026, 12, 21)
     }
 
     private val _activeTab = MutableStateFlow(AppTab.CALENDAR)
@@ -69,7 +70,9 @@ class AlmanacViewModel(
     private val _selectedDate = MutableStateFlow(initialToday)
     val selectedDate: StateFlow<CalendarDate> = _selectedDate.asStateFlow()
 
-    private val _visibleYear = MutableStateFlow(initialToday.year.coerceIn(2026, 2027))
+    private val _visibleYear = MutableStateFlow(
+        initialToday.year.coerceIn(KeralaCalendarRepository.MIN_YEAR, KeralaCalendarRepository.MAX_YEAR)
+    )
     val visibleYear: StateFlow<Int> = _visibleYear.asStateFlow()
 
     private val _visibleMonth = MutableStateFlow(initialToday.month)
@@ -182,14 +185,20 @@ class AlmanacViewModel(
     fun selectViewMode(mode: CalendarViewMode) {
         _calendarMode.value = mode
         if (mode == CalendarViewMode.MONTH || mode == CalendarViewMode.YEAR) {
-            _visibleYear.value = _selectedDate.value.year.coerceIn(2026, 2027)
+            _visibleYear.value = _selectedDate.value.year.coerceIn(
+                KeralaCalendarRepository.MIN_YEAR,
+                KeralaCalendarRepository.MAX_YEAR
+            )
             _visibleMonth.value = _selectedDate.value.month
         }
     }
 
     fun selectDate(date: CalendarDate, switchToDayView: Boolean = false) {
         _selectedDate.value = date
-        _visibleYear.value = date.year.coerceIn(2026, 2027)
+        _visibleYear.value = date.year.coerceIn(
+            KeralaCalendarRepository.MIN_YEAR,
+            KeralaCalendarRepository.MAX_YEAR
+        )
         _visibleMonth.value = date.month
         if (switchToDayView) {
             _activeTab.value = AppTab.CALENDAR
@@ -198,7 +207,7 @@ class AlmanacViewModel(
     }
 
     fun openMonth(year: Int, month: Int) {
-        val safeYear = year.coerceIn(2026, 2027)
+        val safeYear = year.coerceIn(KeralaCalendarRepository.MIN_YEAR, KeralaCalendarRepository.MAX_YEAR)
         val safeMonth = month.coerceIn(1, 12)
         _visibleYear.value = safeYear
         _visibleMonth.value = safeMonth
@@ -214,16 +223,16 @@ class AlmanacViewModel(
 
     fun shiftDay(delta: Int) {
         val next = _selectedDate.value.plusDays(delta)
-        val minDate = CalendarDate(2026, 1, 1)
-        val maxDate = CalendarDate(2027, 12, 31)
+        val minDate = CalendarDate(KeralaCalendarRepository.MIN_YEAR, 1, 1)
+        val maxDate = CalendarDate(KeralaCalendarRepository.MAX_YEAR, 12, 31)
         when {
             next > maxDate -> _boundaryAlert.value = CalendarBoundaryAlert(
                 title = "End of Year Reached",
-                message = "31 December 2027 is the last available date in this Kerala Calendar."
+                message = "31 December ${KeralaCalendarRepository.MAX_YEAR} is the last available date in this Kerala Calendar."
             )
             next < minDate -> _boundaryAlert.value = CalendarBoundaryAlert(
                 title = "Start of Calendar Reached",
-                message = "1 January 2026 is the earliest available date in this Kerala Calendar."
+                message = "1 January ${KeralaCalendarRepository.MIN_YEAR} is the earliest available date in this Kerala Calendar."
             )
             else -> selectDate(next, switchToDayView = false)
         }
@@ -232,13 +241,13 @@ class AlmanacViewModel(
     fun shiftMonth(delta: Int) {
         val candidate = CalendarDate(_visibleYear.value, _visibleMonth.value, 1).plusMonths(delta)
         when {
-            candidate.year > 2027 -> _boundaryAlert.value = CalendarBoundaryAlert(
+            candidate.year > KeralaCalendarRepository.MAX_YEAR -> _boundaryAlert.value = CalendarBoundaryAlert(
                 title = "End of Year Reached",
-                message = "December 2027 is the last available month in this Kerala Calendar."
+                message = "December ${KeralaCalendarRepository.MAX_YEAR} is the last available month in this Kerala Calendar."
             )
-            candidate.year < 2026 -> _boundaryAlert.value = CalendarBoundaryAlert(
+            candidate.year < KeralaCalendarRepository.MIN_YEAR -> _boundaryAlert.value = CalendarBoundaryAlert(
                 title = "Start of Calendar Reached",
-                message = "January 2026 is the earliest available month in this Kerala Calendar."
+                message = "January ${KeralaCalendarRepository.MIN_YEAR} is the earliest available month in this Kerala Calendar."
             )
             else -> {
                 _visibleYear.value = candidate.year
@@ -250,20 +259,20 @@ class AlmanacViewModel(
     fun shiftYear(delta: Int) {
         val candidate = _visibleYear.value + delta
         when {
-            candidate > 2027 -> _boundaryAlert.value = CalendarBoundaryAlert(
+            candidate > KeralaCalendarRepository.MAX_YEAR -> _boundaryAlert.value = CalendarBoundaryAlert(
                 title = "End of Year Reached",
-                message = "2027 is the last available year in this Kerala Calendar."
+                message = "${KeralaCalendarRepository.MAX_YEAR} is the last available year in this Kerala Calendar."
             )
-            candidate < 2026 -> _boundaryAlert.value = CalendarBoundaryAlert(
+            candidate < KeralaCalendarRepository.MIN_YEAR -> _boundaryAlert.value = CalendarBoundaryAlert(
                 title = "Start of Calendar Reached",
-                message = "2026 is the earliest available year in this Kerala Calendar."
+                message = "${KeralaCalendarRepository.MIN_YEAR} is the earliest available year in this Kerala Calendar."
             )
             else -> _visibleYear.value = candidate
         }
     }
 
     fun selectYear(year: Int) {
-        _visibleYear.value = year.coerceIn(2026, 2027)
+        _visibleYear.value = year.coerceIn(KeralaCalendarRepository.MIN_YEAR, KeralaCalendarRepository.MAX_YEAR)
     }
 
     fun jumpToToday() {
@@ -421,6 +430,20 @@ class AlmanacViewModel(
             }.onFailure { err ->
                 _snackbarEvents.tryEmit(err.localizedMessage ?: "Couldn't delete reminder.")
             }
+        }
+    }
+
+    suspend fun getSnapshotForBackup(): Pair<List<DiaryEntry>, List<ReminderItem>> =
+        userDataRepository.getSnapshotForBackup()
+
+    suspend fun mergeRestoredData(
+        diaries: List<DiaryEntry>,
+        reminders: List<ReminderItem>
+    ): Result<Int> {
+        val result = userDataRepository.mergeRestoredData(diaries, reminders)
+        return result.map { activeReminders ->
+            _reminderSyncEvents.tryEmit(ReminderSyncEvent.SyncAll(activeReminders))
+            diaries.size + reminders.size
         }
     }
 

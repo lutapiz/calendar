@@ -98,7 +98,10 @@ fun MonthViewScreen(
     val daysInMonth = CalendarDate.lengthOfMonth(visibleYear, visibleMonth)
     val totalCells = ((startOffset + daysInMonth + 6) / 7) * 7
     val malHeader = calendarRepository.getMonthMalayalamHeader(visibleYear, visibleMonth)
+    val eraSubtitle = calendarRepository.getMonthEraSubtitle(visibleYear, visibleMonth)
     val monthHolidays = calendarRepository.getHolidaysForMonth(visibleYear, visibleMonth)
+    val monthLocalHolidays = calendarRepository.getLocalHolidaysForMonth(visibleYear, visibleMonth)
+    val monthNotableEvents = calendarRepository.getNotableEventsForMonth(visibleYear, visibleMonth)
     val selectedDetails = calendarRepository.getDayDetails(selectedDate)
 
     val monthPrefix = String.format(Locale.US, "%04d-%02d-", visibleYear, visibleMonth)
@@ -107,8 +110,8 @@ fun MonthViewScreen(
         .filter { it.key.startsWith(monthPrefix) }
         .sumOf { it.value.reminderCount }
 
-    val canGoPrev = !(visibleYear == 2026 && visibleMonth == 1)
-    val canGoNext = !(visibleYear == 2027 && visibleMonth == 12)
+    val canGoPrev = !(visibleYear == KeralaCalendarRepository.MIN_YEAR && visibleMonth == 1)
+    val canGoNext = !(visibleYear == KeralaCalendarRepository.MAX_YEAR && visibleMonth == 12)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -220,6 +223,13 @@ fun MonthViewScreen(
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
                         )
+                        if (eraSubtitle != null) {
+                            Text(
+                                text = eraSubtitle,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.78f)
+                            )
+                        }
                     }
                     IconButton(
                         onClick = onNextMonth,
@@ -523,8 +533,8 @@ fun MonthViewScreen(
             }
         }
 
-        // Holidays in this Month
-        if (monthHolidays.isNotEmpty()) {
+        // Holidays & Observances in this Month
+        if (monthHolidays.isNotEmpty() || monthLocalHolidays.isNotEmpty() || monthNotableEvents.isNotEmpty()) {
             Card(
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
@@ -538,9 +548,14 @@ fun MonthViewScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Holidays & Observances",
+                        text = "Public Holidays & Observances",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "All Sundays & Second Saturday are Closed Public Holidays.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     monthHolidays.forEach { holiday ->
                         Row(
@@ -573,10 +588,93 @@ fun MonthViewScreen(
                                     style = MaterialTheme.typography.titleSmall,
                                     color = almanac.holidayAccent
                                 )
+                                if (holiday.holidayMalayalamTitles.isNotEmpty()) {
+                                    Text(
+                                        text = holiday.holidayMalayalamTitles.joinToString(" • "),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = almanac.holidayAccent.copy(alpha = 0.85f)
+                                    )
+                                }
                                 Text(
                                     text = "${holiday.date.weekdayShort}  •  ${holiday.malayalamDateLabel}  •  ${holiday.starMalayalam}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+
+                    if (monthLocalHolidays.isNotEmpty()) {
+                        Text(
+                            text = "Local Holidays",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                        monthLocalHolidays.forEach { lh ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(almanac.kasavuContainer.copy(alpha = 0.5f))
+                                    .clickable { onOpenDayView(lh.date) }
+                                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "${lh.date.day}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = almanac.onKasavuContainer,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.width(28.dp)
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = if (lh.titleMl.isNotBlank()) "${lh.titleEn} (${lh.titleMl})" else lh.titleEn,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = almanac.onKasavuContainer
+                                    )
+                                    if (lh.districts.isNotEmpty()) {
+                                        Text(
+                                            text = lh.districts.joinToString(", "),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (monthNotableEvents.isNotEmpty()) {
+                        Text(
+                            text = "Notable Observances",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                        monthNotableEvents.forEach { (evDate, events) ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                    .clickable { onOpenDayView(evDate) }
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "${evDate.day}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.width(28.dp)
+                                )
+                                Text(
+                                    text = events.joinToString(" • "),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.weight(1f)
                                 )
                             }
                         }

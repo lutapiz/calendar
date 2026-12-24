@@ -165,6 +165,45 @@ class UserDataRepository(
         Result.failure(e)
     }
 
+    suspend fun getSnapshotForBackup(): Pair<List<DiaryEntry>, List<ReminderItem>> =
+        withContext(Dispatchers.IO) {
+            diaryDao.getAllEntries() to reminderDao.getAllReminders()
+        }
+
+    suspend fun mergeRestoredData(
+        diaries: List<DiaryEntry>,
+        reminders: List<ReminderItem>
+    ): Result<List<ReminderItem>> = try {
+        withContext(Dispatchers.IO) {
+            diaries.forEach { remote ->
+                val local = diaryDao.getByDate(remote.dateIso)
+                if (local == null || remote.updatedAtMillis >= local.updatedAtMillis) {
+                    val mergedLocationName = remote.locationName.ifBlank { local?.locationName.orEmpty() }
+                    val mergedLat = remote.locationLat ?: local?.locationLat
+                    val mergedLng = remote.locationLng ?: local?.locationLng
+                    diaryDao.upsert(
+                        remote.copy(
+                            locationName = mergedLocationName,
+                            locationLat = mergedLat,
+                            locationLng = mergedLng
+                        )
+                    )
+                }
+            }
+            reminders.forEach { remote ->
+                val local = reminderDao.getById(remote.id)
+                if (local == null || remote.updatedAtMillis >= local.updatedAtMillis) {
+                    reminderDao.upsert(remote)
+                }
+            }
+            Result.success(reminderDao.getActiveReminders())
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
     private companion object {
         val DATE_ISO_REGEX = Regex("""^\d{4}-\d{2}-\d{2}$""")
     }

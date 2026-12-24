@@ -2,7 +2,7 @@
   "entities": {
     "DiaryEntry": {
       "title": "DiaryEntry",
-      "description": "A daily diary entry authored by a signed-in user for a specific calendar date (YYYY-MM-DD).",
+      "description": "A daily diary entry authored by a signed-in user for a specific calendar date (YYYY-MM-DD), synced via cloud backup.",
       "type": "object",
       "properties": {
         "dateIso": {
@@ -15,7 +15,7 @@
         },
         "content": {
           "type": "string",
-          "description": "Main daily diary reflection and notes (1 to 5000 characters)."
+          "description": "Main daily diary reflection and notes (0 to 5000 characters)."
         },
         "importantInfo": {
           "type": "string",
@@ -25,6 +25,18 @@
           "type": "string",
           "enum": ["PEACEFUL", "JOYFUL", "FOCUSED", "GRATEFUL", "TIRED", "REFLECTIVE"],
           "description": "User-selected mood tag for the day."
+        },
+        "locationName": {
+          "type": "string",
+          "description": "Optional saved location label (0 to 180 characters)."
+        },
+        "locationLat": {
+          "type": "number",
+          "description": "Optional latitude between -90 and 90."
+        },
+        "locationLng": {
+          "type": "number",
+          "description": "Optional longitude between -180 and 180."
         },
         "createdAt": {
           "type": "string",
@@ -41,7 +53,7 @@
     },
     "ReminderItem": {
       "title": "ReminderItem",
-      "description": "A user-configured reminder attached to a specific calendar date with notification time and priority.",
+      "description": "A user-configured reminder attached to a specific calendar date with alarm time and priority.",
       "type": "object",
       "properties": {
         "dateIso": {
@@ -85,6 +97,37 @@
         }
       },
       "required": ["dateIso", "title", "hour", "minute", "priority", "completed", "createdAt", "updatedAt"]
+    },
+    "BackupInfo": {
+      "title": "BackupInfo",
+      "description": "Per-user cloud backup summary metadata.",
+      "type": "object",
+      "properties": {
+        "lastBackupAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last completed cloud backup."
+        },
+        "diaryCount": {
+          "type": "integer",
+          "description": "Total number of backed-up diary entries."
+        },
+        "reminderCount": {
+          "type": "integer",
+          "description": "Total number of backed-up reminders."
+        },
+        "schedule": {
+          "type": "string",
+          "enum": ["OFF", "MANUAL", "DAILY", "WEEKLY"],
+          "description": "Automatic backup frequency chosen by the user."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when metadata was updated."
+        }
+      },
+      "required": ["lastBackupAt", "diaryCount", "reminderCount", "schedule", "updatedAt"]
     }
   },
   "firestore": {
@@ -95,6 +138,10 @@
     "/users/{userId}/reminders/{reminderId}": {
       "schema": { "$ref": "#/entities/ReminderItem" },
       "description": "Per-user date reminders keyed by generated UUID."
+    },
+    "/users/{userId}/meta/backupInfo": {
+      "schema": { "$ref": "#/entities/BackupInfo" },
+      "description": "Per-user backup summary metadata document."
     }
   }
 }

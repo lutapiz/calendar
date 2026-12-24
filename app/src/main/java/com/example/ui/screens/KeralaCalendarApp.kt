@@ -40,23 +40,27 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -69,6 +73,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -86,31 +91,51 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.BuildConfig
 import com.example.R
+import com.example.cloud.CloudBackupInfo
+import com.example.cloud.CloudBackupPrefs
+import com.example.cloud.CloudBackupRepository
+import com.example.cloud.CloudBackupScheduler
 import com.example.data.CalendarDate
 import com.example.data.CalendarViewMode
 import com.example.data.ReminderItem
 import com.example.reminders.ReminderScheduler
+import com.example.security.AppLockAuthHelper
+import com.example.security.AppLockSession
+import com.example.security.LockAvailability
+import com.example.security.rememberAppLockAuthenticator
 import com.example.ui.AlmanacViewModel
 import com.example.ui.AppTab
 import com.example.ui.DataState
 import com.example.ui.ReminderSyncEvent
+import com.example.ui.components.AppMenuDrawerContent
 import com.example.ui.components.CalendarQuickActionDock
 import com.example.ui.components.CalendarViewModeSwitcher
+import com.example.ui.components.CloudBackupSheet
 import com.example.ui.components.DiaryEditorSheet
 import com.example.ui.components.DueTodayReminderBanner
 import com.example.ui.components.ReminderEditorSheet
 import com.example.ui.theme.AlmanacTheme
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.auth
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KeralaCalendarApp(
     viewModel: AlmanacViewModel,
+    isDarkTheme: Boolean = false,
+    onToggleDarkTheme: (Boolean) -> Unit = {},
+    isAppLockEnabled: Boolean = false,
+    onAppLockChanged: (Boolean) -> Unit = {},
     initialOpenReminders: Boolean = false,
     initialDateIso: String? = null
 ) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
     val activeTab by viewModel.activeTab.collectAsStateWithLifecycle()
     val calendarMode by viewModel.calendarMode.collectAsStateWithLifecycle()
@@ -136,6 +161,59 @@ fun KeralaCalendarApp(
     var editingReminder by remember { mutableStateOf<ReminderItem?>(null) }
     var dismissTodayBanner by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
+    var showCloudBackupSheet by remember { mutableStateOf(false) }
+    var showScreenLockSetupDialog by remember { mutableStateOf(false) }
+    val appLockAuthenticator = rememberAppLockAuthenticator()
+    val enableLockTitle = stringResource(R.string.app_lock_enable_prompt_title)
+    val enableLockSubtitle = stringResource(R.string.app_lock_enable_prompt_subtitle)
+    val disableLockTitle = stringResource(R.string.app_lock_disable_prompt_title)
+    val disableLockSubtitle = stringResource(R.string.app_lock_disable_prompt_subtitle)
+    val lockUnavailableMessage = stringResource(R.string.app_lock_unavailable_message)
+
+    val coroutineScope = rememberCoroutineScope()
+    val cloudBackupPrefs = remember(context) { CloudBackupPrefs(context) }
+    val cloudBackupRepo = remember(context) { CloudBackupRepository(context) }
+    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
+    var localBackupState by remember { mutableStateOf(cloudBackupPrefs.read()) }
+    var cloudBackupInfo by remember { mutableStateOf<CloudBackupInfo?>(null) }
+    var isCloudBusy by remember { mutableStateOf(false) }
+    var cloudStatusMessage by remember { mutableStateOf<String?>(null) }
+
+    DisposableEffect(Unit) {
+        val authListener = FirebaseAuth.AuthStateListener { auth ->
+            currentUser = auth.currentUser
+        }
+        Firebase.auth.addAuthStateListener(authListener)
+        onDispose { Firebase.auth.removeAuthStateListener(authListener) }
+    }
+
+    // Check cloud backup metadata & run due automatic Daily/Weekly backup when signed in
+    LaunchedEffect(currentUser?.uid) {
+        val user = currentUser
+        if (user == null) {
+            cloudBackupInfo = null
+            CloudBackupScheduler.cancel(context)
+            return@LaunchedEffect
+        }
+        val state = cloudBackupPrefs.read()
+        localBackupState = state
+        CloudBackupScheduler.applySchedule(context, state.schedule)
+        cloudBackupRepo.fetchBackupInfo().onSuccess { info ->
+            cloudBackupInfo = info
+        }
+        if (cloudBackupPrefs.isBackupDue()) {
+            val (diaries, reminders) = viewModel.getSnapshotForBackup()
+            if (diaries.isNotEmpty() || reminders.isNotEmpty()) {
+                cloudBackupRepo.backupNow(diaries, reminders, state.schedule)
+                    .onSuccess { info ->
+                        cloudBackupPrefs.recordBackup(info.diaryCount, info.reminderCount, info.lastBackupAtMillis)
+                        localBackupState = cloudBackupPrefs.read()
+                        cloudBackupInfo = info
+                        cloudStatusMessage = "Auto backup completed"
+                    }
+            }
+        }
+    }
 
     var notificationsEnabled by remember {
         mutableStateOf(
@@ -204,12 +282,14 @@ fun KeralaCalendarApp(
         }
     }
 
-    // Back navigation from secondary tabs or Day/Year view returns to Month Calendar
-    BackHandler(enabled = activeTab != AppTab.CALENDAR || calendarMode != CalendarViewMode.MONTH) {
-        if (activeTab != AppTab.CALENDAR) {
-            viewModel.selectTab(AppTab.CALENDAR)
-        } else {
-            viewModel.selectViewMode(CalendarViewMode.MONTH)
+    // Back navigation closes the menu drawer first, then returns to Month Calendar
+    BackHandler(
+        enabled = drawerState.isOpen || activeTab != AppTab.CALENDAR || calendarMode != CalendarViewMode.MONTH
+    ) {
+        when {
+            drawerState.isOpen -> coroutineScope.launch { drawerState.close() }
+            activeTab != AppTab.CALENDAR -> viewModel.selectTab(AppTab.CALENDAR)
+            else -> viewModel.selectViewMode(CalendarViewMode.MONTH)
         }
     }
 
@@ -234,76 +314,146 @@ fun KeralaCalendarApp(
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isExpanded = maxWidth >= 700.dp
+        val drawerMaxWidth = maxWidth * 0.5f
 
-        Scaffold(
-            snackbarHost = { SnackbarHost(snackbarHostState) },
-            containerColor = MaterialTheme.colorScheme.background,
-            topBar = {
-                TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background,
-                        titleContentColor = MaterialTheme.colorScheme.onBackground
-                    ),
-                    title = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.img_kerala_app_icon),
-                                contentDescription = stringResource(R.string.app_name),
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                            )
-                            Column {
-                                Text(
-                                    text = stringResource(R.string.app_name),
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = MaterialTheme.colorScheme.primary
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            drawerContent = {
+                ModalDrawerSheet(
+                    drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    modifier = Modifier.width(drawerMaxWidth)
+                ) {
+                    AppMenuDrawerContent(
+                        isDarkTheme = isDarkTheme,
+                        isAppLockEnabled = isAppLockEnabled,
+                        isCloudSignedIn = currentUser != null,
+                        cloudEmail = currentUser?.email,
+                        onToggleTheme = onToggleDarkTheme,
+                        onToggleAppLock = { wantEnabled ->
+                            val availability = AppLockAuthHelper.checkAvailability(context)
+                            if (wantEnabled) {
+                                when (availability) {
+                                    LockAvailability.AVAILABLE -> {
+                                        appLockAuthenticator.prompt(
+                                            title = enableLockTitle,
+                                            subtitle = enableLockSubtitle,
+                                            onSuccess = {
+                                                onAppLockChanged(true)
+                                                viewModel.showMessage("App Lock enabled")
+                                            },
+                                            onError = { err -> viewModel.showMessage(err) }
+                                        )
+                                    }
+                                    LockAvailability.NONE_ENROLLED -> {
+                                        coroutineScope.launch { drawerState.close() }
+                                        showScreenLockSetupDialog = true
+                                    }
+                                    LockAvailability.UNAVAILABLE -> {
+                                        coroutineScope.launch { drawerState.close() }
+                                        viewModel.showMessage(lockUnavailableMessage)
+                                    }
+                                }
+                            } else {
+                                if (availability == LockAvailability.AVAILABLE) {
+                                    appLockAuthenticator.prompt(
+                                        title = disableLockTitle,
+                                        subtitle = disableLockSubtitle,
+                                        onSuccess = {
+                                            onAppLockChanged(false)
+                                            viewModel.showMessage("App Lock disabled")
+                                        },
+                                        onError = { err -> viewModel.showMessage(err) }
+                                    )
+                                } else {
+                                    onAppLockChanged(false)
+                                    viewModel.showMessage("App Lock disabled")
+                                }
+                            }
+                        },
+                        onOpenBackup = {
+                            coroutineScope.launch { drawerState.close() }
+                            cloudStatusMessage = null
+                            showCloudBackupSheet = true
+                        },
+                        onOpenAbout = {
+                            coroutineScope.launch { drawerState.close() }
+                            showAboutDialog = true
+                        }
+                    )
+                }
+            }
+        ) {
+            Scaffold(
+                snackbarHost = { SnackbarHost(snackbarHostState) },
+                containerColor = MaterialTheme.colorScheme.background,
+                topBar = {
+                    TopAppBar(
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.background,
+                            titleContentColor = MaterialTheme.colorScheme.onBackground
+                        ),
+                        navigationIcon = {
+                            IconButton(
+                                onClick = { coroutineScope.launch { drawerState.open() } },
+                                modifier = Modifier.testTag("menu_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Menu,
+                                    contentDescription = "Open menu",
+                                    tint = MaterialTheme.colorScheme.onBackground
                                 )
+                            }
+                        },
+                        title = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.img_kerala_app_icon),
+                                    contentDescription = stringResource(R.string.app_name),
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                )
+                                Column {
+                                    Text(
+                                        text = stringResource(R.string.app_name),
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = "${today.formatMedium()} • ${viewModel.getDayDetails(today).malayalamDateLabel}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        },
+                        actions = {
+                            TextButton(
+                                onClick = { viewModel.jumpToToday() },
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("today_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Today,
+                                    contentDescription = null,
+                                    tint = almanac.kasavuGold,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.size(4.dp))
                                 Text(
-                                    text = "${today.formatMedium()} • ${viewModel.getDayDetails(today).malayalamDateLabel}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    text = stringResource(R.string.action_today),
+                                    color = almanac.kasavuGold,
+                                    fontWeight = FontWeight.Bold
                                 )
                             }
                         }
-                    },
-                    actions = {
-                        TextButton(
-                            onClick = { viewModel.jumpToToday() },
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("today_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Today,
-                                contentDescription = null,
-                                tint = almanac.kasavuGold,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.size(4.dp))
-                            Text(
-                                text = stringResource(R.string.action_today),
-                                color = almanac.kasavuGold,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        IconButton(
-                            onClick = { showAboutDialog = true },
-                            modifier = Modifier.testTag("about_info_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Info,
-                                contentDescription = stringResource(R.string.cd_about_info),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                )
-            },
+                    )
+                },
             bottomBar = {
                 if (!isExpanded) {
                     NavigationBar(
@@ -540,11 +690,13 @@ fun KeralaCalendarApp(
                                     calendarRepository = viewModel.calendarRepository,
                                     onRequestNotificationPermission = {
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                            AppLockSession.suppressNextRelock()
                                             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                         }
                                     },
                                     onRequestExactAlarmPermission = {
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                            AppLockSession.suppressNextRelock()
                                             val settingsIntent = Intent(
                                                 Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
                                                 Uri.parse("package:${context.packageName}")
@@ -573,6 +725,7 @@ fun KeralaCalendarApp(
                     }
                 }
             }
+        }
         }
     }
 
@@ -624,6 +777,7 @@ fun KeralaCalendarApp(
             },
             onSave = { date, title, note, hour, minute, priority ->
                 if (!notificationsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    AppLockSession.suppressNextRelock()
                     notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
                 viewModel.saveReminder(
@@ -736,6 +890,16 @@ fun KeralaCalendarApp(
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Version ${BuildConfig.VERSION_NAME}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("about_version_text")
+                    )
                 }
             },
             confirmButton = {
@@ -747,6 +911,125 @@ fun KeralaCalendarApp(
                 }
             },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+        )
+    }
+
+    if (showScreenLockSetupDialog) {
+        AlertDialog(
+            onDismissRequest = { showScreenLockSetupDialog = false },
+            title = {
+                Text(
+                    text = stringResource(R.string.app_lock_not_set_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.app_lock_not_set_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showScreenLockSetupDialog = false
+                        AppLockAuthHelper.openDeviceSecuritySettings(context)
+                    },
+                    modifier = Modifier.testTag("app_lock_open_settings_button")
+                ) {
+                    Text(stringResource(R.string.app_lock_open_settings))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showScreenLockSetupDialog = false },
+                    modifier = Modifier.testTag("app_lock_setup_cancel_button")
+                ) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+        )
+    }
+
+    if (showCloudBackupSheet) {
+        CloudBackupSheet(
+            currentUser = currentUser,
+            localBackupState = localBackupState,
+            cloudBackupInfo = cloudBackupInfo,
+            isBusy = isCloudBusy,
+            statusMessage = cloudStatusMessage,
+            onDismiss = { showCloudBackupSheet = false },
+            onSignedIn = {
+                currentUser = Firebase.auth.currentUser
+                val state = cloudBackupPrefs.read()
+                localBackupState = state
+                CloudBackupScheduler.applySchedule(context, state.schedule)
+                cloudStatusMessage = "Signed in with Google"
+                coroutineScope.launch {
+                    cloudBackupRepo.fetchBackupInfo().onSuccess { info ->
+                        cloudBackupInfo = info
+                    }
+                }
+            },
+            onSignedOut = {
+                CloudBackupScheduler.cancel(context)
+                currentUser = null
+                cloudBackupInfo = null
+                cloudStatusMessage = null
+                viewModel.showMessage("Signed out. App continues offline.")
+            },
+            onScheduleChange = { newSchedule ->
+                cloudBackupPrefs.setSchedule(newSchedule)
+                localBackupState = cloudBackupPrefs.read()
+                CloudBackupScheduler.applySchedule(context, newSchedule)
+                cloudStatusMessage = "Auto backup set to ${newSchedule.label}"
+            },
+            onBackupNow = {
+                coroutineScope.launch {
+                    isCloudBusy = true
+                    cloudStatusMessage = null
+                    val (diaries, reminders) = viewModel.getSnapshotForBackup()
+                    cloudBackupRepo.backupNow(diaries, reminders, localBackupState.schedule)
+                        .onSuccess { info ->
+                            cloudBackupPrefs.recordBackup(info.diaryCount, info.reminderCount, info.lastBackupAtMillis)
+                            localBackupState = cloudBackupPrefs.read()
+                            cloudBackupInfo = info
+                            cloudStatusMessage = "Backed up ${info.diaryCount} diary entries & ${info.reminderCount} reminders"
+                            viewModel.showMessage("Cloud backup complete")
+                        }
+                        .onFailure { err ->
+                            cloudStatusMessage = err.localizedMessage ?: "Backup failed. Check internet connection."
+                        }
+                    isCloudBusy = false
+                }
+            },
+            onRestoreNow = {
+                coroutineScope.launch {
+                    isCloudBusy = true
+                    cloudStatusMessage = null
+                    cloudBackupRepo.restoreFromCloud()
+                        .onSuccess { snapshot ->
+                            viewModel.mergeRestoredData(snapshot.diaries, snapshot.reminders)
+                                .onSuccess {
+                                    cloudBackupPrefs.recordRestore(snapshot.diaries.size, snapshot.reminders.size)
+                                    localBackupState = cloudBackupPrefs.read()
+                                    if (snapshot.info != null) cloudBackupInfo = snapshot.info
+                                    cloudStatusMessage = "Restored ${snapshot.diaries.size} diary entries & ${snapshot.reminders.size} reminders"
+                                    viewModel.showMessage("Cloud backup restored")
+                                }
+                                .onFailure { err ->
+                                    cloudStatusMessage = err.localizedMessage ?: "Failed to apply restored data."
+                                }
+                        }
+                        .onFailure { err ->
+                            cloudStatusMessage = err.localizedMessage ?: "Restore failed. Check internet connection."
+                        }
+                    isCloudBusy = false
+                }
+            }
         )
     }
 }

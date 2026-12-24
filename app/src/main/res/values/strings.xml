@@ -28,4 +28,19 @@
     <string name="cd_about_info">About app</string>
     <string name="about_title">About</string>
     <string name="about_developer_credit">Designed and Developed\nBy\nSajin Roop</string>
+    <string name="app_lock_title">App Lock</string>
+    <string name="app_lock_subtitle">Unlock with fingerprint or screen password to continue</string>
+    <string name="app_lock_prompt_title">Unlock Kerala Calendar</string>
+    <string name="app_lock_prompt_subtitle">Use your fingerprint or screen lock password</string>
+    <string name="app_lock_enable_prompt_title">Enable App Lock</string>
+    <string name="app_lock_enable_prompt_subtitle">Verify your fingerprint or screen password to turn on lock</string>
+    <string name="app_lock_disable_prompt_title">Disable App Lock</string>
+    <string name="app_lock_disable_prompt_subtitle">Verify your fingerprint or screen password to turn off lock</string>
+    <string name="app_lock_unlock_button">Unlock</string>
+    <string name="app_lock_cancelled_message">Authentication cancelled. Tap Unlock to try again.</string>
+    <string name="app_lock_not_set_title">Screen Lock Required</string>
+    <string name="app_lock_not_set_message">Please set a screen password, PIN, pattern, or fingerprint in your phone settings first to enable App Lock.</string>
+    <string name="app_lock_open_settings">Open Settings</string>
+    <string name="app_lock_unavailable_message">Fingerprint or screen lock is not available on this device.</string>
+    <string name="cd_app_lock_icon">App locked</string>
 </resources>

@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -297,10 +298,46 @@ fun DayViewScreen(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "കൊല്ലവർഷം • ${dayDetails.malayalamDateEnglish}",
+                        text = buildString {
+                            append("കൊല്ലവർഷം • ")
+                            append(dayDetails.malayalamDateEnglish)
+                            if (dayDetails.sakaDateLabel.isNotBlank()) {
+                                append("  •  Saka ")
+                                append(dayDetails.sakaDateLabel)
+                            }
+                        },
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
                     )
+                    if (dayDetails.hijriEraLabel.isNotBlank() || dayDetails.sakaMonthsLabel.isNotBlank()) {
+                        Text(
+                            text = buildString {
+                                if (dayDetails.sakaMonthsLabel.isNotBlank()) {
+                                    append("Saka: ")
+                                    append(dayDetails.sakaMonthsLabel)
+                                }
+                                if (dayDetails.hijriEraLabel.isNotBlank()) {
+                                    if (isNotEmpty()) append("  •  ")
+                                    append("Hijri ")
+                                    append(dayDetails.hijriEraLabel)
+                                }
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                    if (dayDetails.moonPhaseNote.isNotBlank()) {
+                        Text(
+                            text = dayDetails.moonPhaseNote,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = almanac.kasavuGold,
+                            fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = 2.dp)
+                        )
+                    }
 
                     if (dayDetails.hasHoliday) {
                         Spacer(modifier = Modifier.height(14.dp))
@@ -322,12 +359,143 @@ fun DayViewScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        text = dayDetails.holidays.joinToString("  •  "),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = almanac.holidayAccent,
+                                        fontWeight = FontWeight.Bold,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    if (dayDetails.holidayMalayalamTitles.isNotEmpty()) {
+                                        Text(
+                                            text = dayDetails.holidayMalayalamTitles.joinToString("  •  "),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = almanac.holidayAccent.copy(alpha = 0.88f),
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (dayDetails.hasLocalHoliday) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Surface(
+                            color = almanac.kasavuContainer.copy(alpha = 0.55f),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, almanac.kasavuGold.copy(alpha = 0.4f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                dayDetails.localHolidays.forEach { lh ->
+                                    Text(
+                                        text = if (lh.titleMl.isNotBlank()) {
+                                            "Local Holiday: ${lh.titleEn} (${lh.titleMl})"
+                                        } else {
+                                            "Local Holiday: ${lh.titleEn}"
+                                        },
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = almanac.onKasavuContainer,
+                                        fontWeight = FontWeight.SemiBold,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    if (lh.districts.isNotEmpty()) {
+                                        Text(
+                                            text = lh.districts.joinToString(", "),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (dayDetails.hasRestrictedHoliday) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Surface(
+                            color = almanac.kasavuContainer.copy(alpha = 0.55f),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, almanac.kasavuGold.copy(alpha = 0.35f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                dayDetails.restrictedHolidays.forEach { rh ->
+                                    Text(
+                                        text = "Restricted Holiday: ${rh.name}",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = almanac.onKasavuContainer,
+                                        fontWeight = FontWeight.SemiBold,
+                                        textAlign = TextAlign.Center
+                                    )
+                                    Text(
+                                        text = rh.eligibility,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    if (dayDetails.bankHolidayNote != null || dayDetails.isBankHolidayFlag) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = dayDetails.bankHolidayNote?.let { "Bank Holiday: $it" }
+                                    ?: "Bank Holiday (Kerala Calendar)",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                            )
+                        }
+                    }
+
+                    if (dayDetails.hasNotableEvents) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
                                 Text(
-                                    text = dayDetails.holidays.joinToString("  •  "),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = almanac.holidayAccent,
+                                    text = "Observances & Events",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold
                                 )
+                                dayDetails.notableEvents.forEach { ev ->
+                                    Text(
+                                        text = ev,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
                             }
                         }
                     }

@@ -31,6 +31,12 @@ class ReminderBootReceiver : BroadcastReceiver() {
                     .reminderDao()
                     .getActiveReminders()
                 ReminderScheduler.syncAll(context.applicationContext, reminders)
+
+                val prefs = com.example.cloud.CloudBackupPrefs(context.applicationContext)
+                com.example.cloud.CloudBackupScheduler.applySchedule(
+                    context.applicationContext,
+                    prefs.read().schedule
+                )
             } finally {
                 pendingResult.finish()
             }

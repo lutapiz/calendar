@@ -63,17 +63,50 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Create temporary debug keystore
+      - name: Read app version
+        id: version
         run: |
           set -euo pipefail
+          VERSION_NAME="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          if [ -z "$VERSION_NAME" ]; then
+            echo "::error::Could not detect versionName from app/build.gradle.kts."
+            exit 1
+          fi
+          APP_VERSION_CODE="$((1000 + GITHUB_RUN_NUMBER))"
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "app_version_code=${APP_VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "Detected versionName=${VERSION_NAME}, versionCode=${APP_VERSION_CODE}"
+
+      - name: Prepare consistent debug keystore
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          DEBUG_STORE_PASSWORD: ${{ secrets.DEBUG_STORE_PASSWORD }}
+          DEBUG_KEY_ALIAS: ${{ secrets.DEBUG_KEY_ALIAS }}
+          DEBUG_KEY_PASSWORD: ${{ secrets.DEBUG_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ ! -x "${JAVA_HOME}/bin/keytool" ]; then
+            echo "::error::keytool not found at ${JAVA_HOME}/bin/keytool."
+            exit 1
+          fi
+
+          STORE_PASS="${DEBUG_STORE_PASSWORD:-android}"
+          KEY_ALIAS="${DEBUG_KEY_ALIAS:-androiddebugkey}"
+
           if [ -f "./debug.keystore" ]; then
-            echo "Temporary debug keystore already exists at ./debug.keystore; reusing it."
+            echo "Using existing ./debug.keystore."
+          elif [ -n "${DEBUG_KEYSTORE_B64:-}" ]; then
+            echo "Decoding persistent debug keystore from DEBUG_KEYSTORE_B64 secret..."
+            printf '%s' "$DEBUG_KEYSTORE_B64" | tr -d '\r\n ' | base64 --decode > ./debug.keystore
+          elif [ -n "${DEBUG_KEYSTORE_BASE64:-}" ]; then
+            echo "Decoding persistent debug keystore from DEBUG_KEYSTORE_BASE64 secret..."
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > ./debug.keystore
+          elif [ -f "./debug.keystore.base64" ]; then
+            echo "Decoding persistent debug keystore from repository debug.keystore.base64..."
+            tr -d '\r\n ' < ./debug.keystore.base64 | base64 --decode > ./debug.keystore
           else
-            if [ ! -x "${JAVA_HOME}/bin/keytool" ]; then
-              echo "::error::keytool not found at ${JAVA_HOME}/bin/keytool."
-              exit 1
-            fi
-            echo "Generating temporary debug keystore..."
+            echo "No persistent keystore configured; creating fallback ./debug.keystore for this run..."
             "${JAVA_HOME}/bin/keytool" -genkeypair -noprompt \
               -keystore ./debug.keystore \
               -storepass android \
@@ -86,13 +119,25 @@ jobs:
           fi
 
           if [ ! -f "./debug.keystore" ] || [ ! -s "./debug.keystore" ]; then
-            echo "::error::Failed to create a non-empty ./debug.keystore file."
+            echo "::error::Failed to prepare a non-empty ./debug.keystore file."
             exit 1
           fi
-          echo "Verified ./debug.keystore is present."
+
+          if [ "$STORE_PASS" != "android" ] || [ "$KEY_ALIAS" != "androiddebugkey" ] || [ "${DEBUG_KEY_PASSWORD:-android}" != "android" ]; then
+            echo "::warning::Custom keystore credential secrets detected; app/build.gradle.kts debugConfig expects default android/androiddebugkey/android unless configured in Gradle."
+          fi
+
+          "${JAVA_HOME}/bin/keytool" -list \
+            -keystore ./debug.keystore \
+            -storepass "$STORE_PASS" \
+            -alias "$KEY_ALIAS" >/dev/null
+
+          echo "Verified ./debug.keystore is present and valid."
 
       - name: Build debug APK
-        run: gradle :app:assembleDebug --stacktrace --no-daemon
+        env:
+          APP_VERSION_CODE: ${{ steps.version.outputs.app_version_code }}
+        run: gradle :app:assembleDebug --stacktrace --no-daemon -PappVersionCode="${APP_VERSION_CODE}"
 
       - name: Verify debug APK
         run: |
@@ -140,6 +185,8 @@ jobs:
 
       - name: Prepare APK release asset
         id: prepare_asset
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
         run: |
           set -euo pipefail
           APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
@@ -149,15 +196,7 @@ jobs:
             exit 1
           fi
 
-          repo_name="${GITHUB_REPOSITORY##*/}"
-          sanitized_repo="$(printf '%s' "$repo_name" \
-            | tr '[:upper:]' '[:lower:]' \
-            | sed -E 's/[^a-z0-9._-]+/-/g; s/-+/-/g; s/^[._-]+//; s/[._-]+$//')"
-          if [ -z "$sanitized_repo" ]; then
-            sanitized_repo="android-app"
-          fi
-
-          asset_name="${sanitized_repo}-debug-build-${GITHUB_RUN_NUMBER}.apk"
+          asset_name="Kerala_calendar (${VERSION_NAME}).apk"
           release_dir="$(mktemp -d "${RUNNER_TEMP}/release-asset-XXXXXX")"
           asset_path="${release_dir}/${asset_name}"
 
@@ -187,8 +226,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ASSET_PATH: ${{ steps.prepare_asset.outputs.asset_path }}
           ASSET_NAME: ${{ steps.prepare_asset.outputs.asset_name }}
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.version.outputs.app_version_code }}
           RELEASE_TAG: debug-apk-build-${{ github.run_number }}-${{ github.run_attempt }}
-          RELEASE_TITLE: Debug APK Build #${{ github.run_number }}
+          RELEASE_TITLE: Kerala_calendar v${{ steps.version.outputs.version_name }} (Build #${{ github.run_number }})
         run: |
           set -euo pipefail
 
@@ -213,14 +254,15 @@ jobs:
 
           notes_file="$(mktemp "${RUNNER_TEMP}/release-notes-XXXXXX.md")"
           cat <<EOF > "$notes_file"
-          This is an automatically generated debug APK built by GitHub Actions.
+          This is an auto-generated debug APK built via GitHub Actions.
 
+          - **App Version:** \`${VERSION_NAME}\` (versionCode \`${APP_VERSION_CODE}\`)
           - **GitHub Actions Run Number:** ${GITHUB_RUN_NUMBER}
           - **GitHub Actions Run Attempt:** ${GITHUB_RUN_ATTEMPT}
           - **Source Commit SHA:** \`${GITHUB_SHA}\`
           - **Asset:** \`${ASSET_NAME}\`
 
-          > **Note:** This APK is intended for testing only. It is **not** a Play Store production release and is signed only with a temporary debug keystore.
+          > **Note:** Intended for testing only — this is **not** a Play Store production release. Signed with the app's consistent debug key for in-place updates without uninstalling.
           EOF
 
           gh release create "$RELEASE_TAG" "$ASSET_PATH" \
@@ -237,8 +279,10 @@ jobs:
           UPLOAD_OUTCOME: ${{ steps.upload_artifact.outcome }}
           PUBLISH_OUTCOME: ${{ steps.publish_release.outcome }}
           ASSET_NAME: ${{ steps.prepare_asset.outputs.asset_name }}
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.version.outputs.app_version_code }}
           RELEASE_TAG: debug-apk-build-${{ github.run_number }}-${{ github.run_attempt }}
-          RELEASE_TITLE: Debug APK Build #${{ github.run_number }}
+          RELEASE_TITLE: Kerala_calendar v${{ steps.version.outputs.version_name }} (Build #${{ github.run_number }})
         run: |
           set -euo pipefail
 
@@ -258,7 +302,7 @@ jobs:
             release_url="$(printf '%s' "$release_json" | jq -r '.url // empty')"
             fetched_tag="$(printf '%s' "$release_json" | jq -r '.tagName // empty')"
             fetched_title="$(printf '%s' "$release_json" | jq -r '.name // empty')"
-            asset_verified="$(printf '%s' "$release_json" | jq -r --arg name "$ASSET_NAME" '[.assets[]?.name | select(. == $name)] | first // empty')"
+            asset_verified="$(printf '%s' "$release_json" | jq -r --arg name "$ASSET_NAME" '[.assets[]?.name | select(. == $name or (gsub(" "; ".") == ($name | gsub(" "; "."))))] | first // empty')"
 
             if [ -z "$release_url" ] || [ -z "$asset_verified" ]; then
               echo "::warning::Release publishing reported success, but release verification could not confirm both URL and asset '${ASSET_NAME}'."
@@ -275,6 +319,7 @@ jobs:
             echo "Release title: ${fetched_title}"
             echo "Release URL: ${release_url}"
             echo "APK asset filename: ${asset_verified}"
+            echo "Version: ${VERSION_NAME} (versionCode ${APP_VERSION_CODE})"
             echo "Download the APK directly from the Assets section of the GitHub Release page."
             echo "Backup Actions artifact: app-debug-apk"
 
@@ -283,6 +328,7 @@ jobs:
               echo ""
               echo "- **Release Title:** ${fetched_title}"
               echo "- **Release Tag:** \`${fetched_tag}\`"
+              echo "- **Version:** \`${VERSION_NAME}\` (versionCode \`${APP_VERSION_CODE}\`)"
               echo "- **APK Asset Filename:** \`${asset_verified}\`"
               echo "- **Release Page:** [Download from GitHub Releases](${release_url})"
               echo ""

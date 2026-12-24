@@ -20,6 +20,9 @@ interface DiaryDao {
     @Query("SELECT * FROM diary_entries ORDER BY dateIso DESC")
     fun observeAllEntries(): Flow<List<DiaryEntry>>
 
+    @Query("SELECT * FROM diary_entries ORDER BY dateIso DESC")
+    suspend fun getAllEntries(): List<DiaryEntry>
+
     @Query("SELECT * FROM diary_entries WHERE dateIso = :dateIso LIMIT 1")
     suspend fun getByDate(dateIso: String): DiaryEntry?
 
@@ -55,6 +58,9 @@ interface DiaryAttachmentDao {
 interface ReminderDao {
     @Query("SELECT * FROM reminders ORDER BY dateIso ASC, hour ASC, minute ASC, title ASC")
     fun observeAllReminders(): Flow<List<ReminderItem>>
+
+    @Query("SELECT * FROM reminders ORDER BY dateIso ASC, hour ASC, minute ASC, title ASC")
+    suspend fun getAllReminders(): List<ReminderItem>
 
     @Query("SELECT * FROM reminders WHERE id = :id LIMIT 1")
     suspend fun getById(id: String): ReminderItem?

@@ -260,7 +260,7 @@ fun RemindersScreen(
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Set a reminder for any date in 2026 or 2027. Reminder dates are clearly marked with an amber diamond on the calendar.",
+                                text = "Set a reminder for any date from 2019 to 2027. Reminder dates are clearly marked with an amber diamond on the calendar.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center

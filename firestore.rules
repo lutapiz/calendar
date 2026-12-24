@@ -36,9 +36,12 @@ service cloud.firestore {
       return isValidDateIso(data.dateIso) &&
              data.dateIso == dateId &&
              data.title is string && data.title.size() <= 120 &&
-             data.content is string && data.content.size() >= 1 && data.content.size() <= 5000 &&
+             data.content is string && data.content.size() <= 5000 &&
              (!('importantInfo' in data) || (data.importantInfo is string && data.importantInfo.size() <= 1000)) &&
              data.mood is string && data.mood in ['PEACEFUL', 'JOYFUL', 'FOCUSED', 'GRATEFUL', 'TIRED', 'REFLECTIVE'] &&
+             (!('locationName' in data) || (data.locationName is string && data.locationName.size() <= 180)) &&
+             (!('locationLat' in data) || (data.locationLat is number && data.locationLat >= -90 && data.locationLat <= 90)) &&
+             (!('locationLng' in data) || (data.locationLng is number && data.locationLng >= -180 && data.locationLng <= 180)) &&
              data.createdAt is timestamp &&
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
@@ -55,6 +58,14 @@ service cloud.firestore {
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
 
+    function isValidBackupInfo(data) {
+      return data.lastBackupAt is timestamp && data.lastBackupAt <= request.time &&
+             data.diaryCount is int && data.diaryCount >= 0 && data.diaryCount <= 10000 &&
+             data.reminderCount is int && data.reminderCount >= 0 && data.reminderCount <= 10000 &&
+             data.schedule is string && data.schedule in ['OFF', 'MANUAL', 'DAILY', 'WEEKLY'] &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
     match /users/{userId}/diaryEntries/{dateId} {
       allow get: if isOwner(userId) && isValidId(dateId);
       allow list: if isOwner(userId);
@@ -62,7 +73,7 @@ service cloud.firestore {
       allow create: if isOwner(userId) &&
                        isValidId(dateId) &&
                        incoming().keys().hasAll(['dateIso', 'title', 'content', 'mood', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['dateIso', 'title', 'content', 'importantInfo', 'mood', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['dateIso', 'title', 'content', 'importantInfo', 'mood', 'locationName', 'locationLat', 'locationLng', 'createdAt', 'updatedAt']) &&
                        incoming().createdAt <= request.time &&
                        isValidDiaryEntry(incoming(), dateId);
 
@@ -71,7 +82,7 @@ service cloud.firestore {
                        isValidDiaryEntry(incoming(), dateId) &&
                        incoming().dateIso == existing().dateIso &&
                        incoming().createdAt == existing().createdAt &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'importantInfo', 'mood', 'updatedAt']);
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'importantInfo', 'mood', 'locationName', 'locationLat', 'locationLng', 'updatedAt']);
 
       allow delete: if isOwner(userId) && isValidId(dateId);
     }
@@ -97,6 +108,15 @@ service cloud.firestore {
                        );
 
       allow delete: if isOwner(userId) && isValidId(reminderId);
+    }
+
+    match /users/{userId}/meta/backupInfo {
+      allow get: if isOwner(userId);
+      allow create, update: if isOwner(userId) &&
+                               incoming().keys().hasAll(['lastBackupAt', 'diaryCount', 'reminderCount', 'schedule', 'updatedAt']) &&
+                               incoming().keys().hasOnly(['lastBackupAt', 'diaryCount', 'reminderCount', 'schedule', 'updatedAt']) &&
+                               isValidBackupInfo(incoming());
+      allow delete: if isOwner(userId);
     }
   }
 }

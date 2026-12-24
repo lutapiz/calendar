@@ -57,6 +57,7 @@ import androidx.core.content.FileProvider
 import com.example.data.DiaryAttachment
 import com.example.data.local.LocalAttachmentStorage
 import com.example.data.local.LocationHelper
+import com.example.security.AppLockSession
 import com.example.ui.theme.AlmanacTheme
 import java.io.File
 
@@ -343,6 +344,7 @@ fun openAttachmentExternally(
             setDataAndType(uri, attachment.mimeType.ifBlank { "*/*" })
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
+        AppLockSession.suppressNextRelock()
         context.startActivity(Intent.createChooser(intent, attachment.displayName))
     } catch (_: ActivityNotFoundException) {
         onError("No app found on your device to open this file type.")

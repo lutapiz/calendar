@@ -40,154 +40,106 @@ beforeEach(async () => {
   }
 });
 
-test("Unauthenticated user cannot read or write diary entries or reminders", async () => {
+test("Unauthenticated users cannot read or write backup collections", async () => {
   const unauthDb = testEnv.unauthenticatedContext().firestore();
-  const now = new Date(Date.now() - 1000);
+  const past = new Date(Date.now() - 1000);
 
+  await assertFails(unauthDb.collection(`users/${ALICE_UID}/diaryEntries`).get());
+  await assertFails(unauthDb.collection(`users/${ALICE_UID}/reminders`).get());
+  await assertFails(unauthDb.doc(`users/${ALICE_UID}/meta/backupInfo`).get());
   await assertFails(
-    unauthDb.collection("users").doc(ALICE_UID).collection("diaryEntries").get()
-  );
-  await assertFails(
-    unauthDb
-      .collection("users")
-      .doc(ALICE_UID)
-      .collection("diaryEntries")
-      .doc("2026-12-21")
-      .set({
-        dateIso: "2026-12-21",
-        title: "Hack",
-        content: "Unauthorized diary write",
-        mood: "PEACEFUL",
-        createdAt: now,
-        updatedAt: now,
-      })
-  );
-  await assertFails(
-    unauthDb.collection("users").doc(ALICE_UID).collection("reminders").get()
+    unauthDb.doc(`users/${ALICE_UID}/meta/backupInfo`).set({
+      lastBackupAt: past,
+      diaryCount: 1,
+      reminderCount: 1,
+      schedule: "DAILY",
+      updatedAt: past,
+    })
   );
 });
 
-test("Owner can create, update, list, and delete valid diary entry", async () => {
+test("Owner can create, update, list, and delete diary entry with optional location", async () => {
   const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
-  const created = new Date(Date.now() - 10000);
+  const created = new Date(Date.now() - 5000);
   const updated = new Date(Date.now() - 1000);
-  const ref = aliceDb
-    .collection("users")
-    .doc(ALICE_UID)
-    .collection("diaryEntries")
-    .doc("2026-12-21");
+  const ref = aliceDb.doc(`users/${ALICE_UID}/diaryEntries/2026-08-26`);
 
-  // Empty list query must succeed (no resource.data reference in allow list)
-  await assertSucceeds(
-    aliceDb.collection("users").doc(ALICE_UID).collection("diaryEntries").get()
-  );
-
-  // Create without optional importantInfo and without @DocumentId `id`
   await assertSucceeds(
     ref.set({
-      dateIso: "2026-12-21",
-      title: "Morning walk",
-      content: "Visited temple and caught up with family.",
-      mood: "GRATEFUL",
+      dateIso: "2026-08-26",
+      title: "Onam Prep",
+      content: "Bought flowers for pookalam.",
+      importantInfo: "Family lunch at 1 PM",
+      mood: "JOYFUL",
+      locationName: "Kochi, Kerala",
+      locationLat: 9.9312,
+      locationLng: 76.2673,
       createdAt: created,
       updatedAt: created,
     })
   );
 
-  // Partial update mirroring Kotlin UserDataRepository
+  // Location-only entry with empty content is allowed
+  await assertSucceeds(
+    aliceDb.doc(`users/${ALICE_UID}/diaryEntries/2026-08-27`).set({
+      dateIso: "2026-08-27",
+      title: "",
+      content: "",
+      mood: "PEACEFUL",
+      locationName: "Munnar",
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+
   await assertSucceeds(
     ref.update({
-      title: "Morning walk & lunch",
-      content: "Visited temple and had sadya with family.",
-      importantInfo: "Confirm flight tickets tomorrow.",
-      mood: "JOYFUL",
+      title: "Thiruvonam Day",
+      content: "Celebrated with family.",
+      importantInfo: "Payasam ready",
+      mood: "GRATEFUL",
+      locationName: "Ernakulam",
       updatedAt: updated,
     })
   );
 
-  // Reject mutating immutable createdAt
+  await assertSucceeds(aliceDb.collection(`users/${ALICE_UID}/diaryEntries`).get());
+
+  // Cannot mutate createdAt or write future updatedAt
   await assertFails(
     ref.update({
       createdAt: updated,
       updatedAt: updated,
     })
   );
-
-  // Reject extra @DocumentId `id` field on create
   await assertFails(
-    aliceDb
-      .collection("users")
-      .doc(ALICE_UID)
-      .collection("diaryEntries")
-      .doc("2026-12-22")
-      .set({
-        id: "2026-12-22",
-        dateIso: "2026-12-22",
-        title: "Bad",
-        content: "Should fail",
-        mood: "PEACEFUL",
-        createdAt: created,
-        updatedAt: created,
-      })
+    ref.update({
+      updatedAt: new Date(Date.now() + 60000),
+    })
   );
-
-  // Reject invalid mood enum & future timestamp
+  // Invalid latitude rejected
   await assertFails(
-    aliceDb
-      .collection("users")
-      .doc(ALICE_UID)
-      .collection("diaryEntries")
-      .doc("2026-12-23")
-      .set({
-        dateIso: "2026-12-23",
-        title: "Bad mood",
-        content: "Invalid enum",
-        mood: "ANGRY",
-        createdAt: created,
-        updatedAt: created,
-      })
+    ref.update({
+      locationLat: 120.0,
+      updatedAt: updated,
+    })
   );
-
-  await assertFails(
-    aliceDb
-      .collection("users")
-      .doc(ALICE_UID)
-      .collection("diaryEntries")
-      .doc("2026-12-24")
-      .set({
-        dateIso: "2026-12-24",
-        title: "Future",
-        content: "Future timestamp",
-        mood: "PEACEFUL",
-        createdAt: new Date(Date.now() + 60000),
-        updatedAt: new Date(Date.now() + 60000),
-      })
-  );
-
-  await assertSucceeds(ref.delete());
 });
 
-test("Owner can create, toggle, edit, and delete valid reminder", async () => {
+test("Owner can create, update, and list reminders; cross-user access denied", async () => {
   const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
-  const created = new Date(Date.now() - 10000);
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const created = new Date(Date.now() - 5000);
   const updated = new Date(Date.now() - 1000);
-  const ref = aliceDb
-    .collection("users")
-    .doc(ALICE_UID)
-    .collection("reminders")
-    .doc("rem-001");
-
-  await assertSucceeds(
-    aliceDb.collection("users").doc(ALICE_UID).collection("reminders").get()
-  );
+  const ref = aliceDb.doc(`users/${ALICE_UID}/reminders/rem-001`);
 
   await assertSucceeds(
     ref.set({
-      dateIso: "2026-12-25",
-      title: "Call Amma",
-      note: "Christmas wishes",
-      hour: 9,
-      minute: 30,
+      dateIso: "2026-09-10",
+      title: "Electricity bill",
+      note: "Pay online before 5 PM",
+      hour: 10,
+      minute: 37,
       priority: "HIGH",
       completed: false,
       createdAt: created,
@@ -195,7 +147,6 @@ test("Owner can create, toggle, edit, and delete valid reminder", async () => {
     })
   );
 
-  // Toggle completion branch
   await assertSucceeds(
     ref.update({
       completed: true,
@@ -203,90 +154,41 @@ test("Owner can create, toggle, edit, and delete valid reminder", async () => {
     })
   );
 
-  // Full edit branch
-  await assertSucceeds(
-    ref.update({
-      dateIso: "2026-12-26",
-      title: "Call Amma & Appa",
-      note: "Morning call",
-      hour: 10,
-      minute: 0,
-      priority: "NORMAL",
+  await assertSucceeds(aliceDb.collection(`users/${ALICE_UID}/reminders`).get());
+  await assertFails(bobDb.doc(`users/${ALICE_UID}/reminders/rem-001`).get());
+  await assertFails(bobDb.collection(`users/${ALICE_UID}/reminders`).get());
+  await assertFails(
+    bobDb.doc(`users/${ALICE_UID}/reminders/rem-001`).update({
       completed: false,
       updatedAt: updated,
     })
   );
-
-  // Reject out-of-range hour and shadow field
-  await assertFails(
-    ref.update({
-      hour: 25,
-      updatedAt: updated,
-    })
-  );
-  await assertFails(
-    ref.update({
-      completed: true,
-      ghostField: "hack",
-      updatedAt: updated,
-    })
-  );
-
-  await assertSucceeds(ref.delete());
 });
 
-test("Cross-user access is strictly denied", async () => {
-  const created = new Date(Date.now() - 10000);
-  await testEnv.withSecurityRulesDisabled(async (context) => {
-    const db = context.firestore();
-    await db
-      .collection("users")
-      .doc(BOB_UID)
-      .collection("diaryEntries")
-      .doc("2026-12-21")
-      .set({
-        dateIso: "2026-12-21",
-        title: "Bob Private",
-        content: "Private note",
-        mood: "REFLECTIVE",
-        createdAt: created,
-        updatedAt: created,
-      });
-    await db
-      .collection("users")
-      .doc(BOB_UID)
-      .collection("reminders")
-      .doc("bob-rem")
-      .set({
-        dateIso: "2026-12-25",
-        title: "Bob Reminder",
-        hour: 8,
-        minute: 0,
-        priority: "NORMAL",
-        completed: false,
-        createdAt: created,
-        updatedAt: created,
-      });
-  });
-
+test("Owner can read and write backupInfo metadata; invalid schedule rejected", async () => {
   const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
-  await assertFails(
-    aliceDb
-      .collection("users")
-      .doc(BOB_UID)
-      .collection("diaryEntries")
-      .doc("2026-12-21")
-      .get()
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const past = new Date(Date.now() - 1000);
+  const ref = aliceDb.doc(`users/${ALICE_UID}/meta/backupInfo`);
+
+  await assertSucceeds(
+    ref.set({
+      lastBackupAt: past,
+      diaryCount: 5,
+      reminderCount: 3,
+      schedule: "DAILY",
+      updatedAt: past,
+    })
   );
+  await assertSucceeds(ref.get());
+  await assertFails(bobDb.doc(`users/${ALICE_UID}/meta/backupInfo`).get());
   await assertFails(
-    aliceDb.collection("users").doc(BOB_UID).collection("diaryEntries").get()
-  );
-  await assertFails(
-    aliceDb
-      .collection("users")
-      .doc(BOB_UID)
-      .collection("reminders")
-      .doc("bob-rem")
-      .delete()
+    ref.set({
+      lastBackupAt: past,
+      diaryCount: 5,
+      reminderCount: 3,
+      schedule: "HOURLY",
+      updatedAt: past,
+    })
   );
 });

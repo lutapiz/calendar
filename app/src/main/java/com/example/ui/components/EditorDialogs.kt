@@ -78,6 +78,7 @@ import com.example.data.KeralaDayDetails
 import com.example.data.ReminderItem
 import com.example.data.ReminderPriority
 import com.example.data.local.LocalAttachmentStorage
+import com.example.security.AppLockSession
 import com.example.data.local.LocationHelper
 import com.example.ui.theme.AlmanacTheme
 import kotlinx.coroutines.launch
@@ -386,6 +387,7 @@ fun DiaryEditorSheet(
                         if (hasFine || hasCoarse) {
                             fetchDeviceLocation()
                         } else {
+                            AppLockSession.suppressNextRelock()
                             locationPermissionLauncher.launch(
                                 arrayOf(
                                     Manifest.permission.ACCESS_COARSE_LOCATION,
@@ -504,6 +506,7 @@ fun DiaryEditorSheet(
             ) {
                 OutlinedButton(
                     onClick = {
+                        AppLockSession.suppressNextRelock()
                         photoPickerLauncher.launch(
                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                         )
@@ -527,7 +530,10 @@ fun DiaryEditorSheet(
                 }
 
                 OutlinedButton(
-                    onClick = { filePickerLauncher.launch(arrayOf("*/*")) },
+                    onClick = {
+                        AppLockSession.suppressNextRelock()
+                        filePickerLauncher.launch(arrayOf("*/*"))
+                    },
                     enabled = !isImportingMedia,
                     shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(1.dp, almanac.kasavuGold.copy(alpha = 0.6f)),

@@ -42,6 +42,19 @@ enum class MoonPhase(val label: String, val malayalamLabel: String) {
     LAST_QUARTER("Half Moon", "കൃഷ്ണ അഷ്ടമി")
 }
 
+data class LocalHoliday(
+    val date: CalendarDate,
+    val titleEn: String,
+    val titleMl: String,
+    val districts: List<String>
+)
+
+data class RestrictedHoliday(
+    val date: CalendarDate,
+    val name: String,
+    val eligibility: String
+)
+
 data class KeralaDayDetails(
     val date: CalendarDate,
     val malayalamYear: Int,
@@ -50,6 +63,9 @@ data class KeralaDayDetails(
     val malayalamDay: Int,
     val malayalamDateLabel: String,   // e.g., "1202 ധനു 10"
     val malayalamDateEnglish: String, // e.g., "1202 Dhanu 10"
+    val sakaDateLabel: String = "",   // e.g., "4-10-1948"
+    val sakaMonthsLabel: String = "", // e.g., "Pousha – Magha"
+    val hijriEraLabel: String = "",   // e.g., "1440-1441 • Rabi ul Akhir / Jama dul Awwal"
     val star: String,                 // Nakshatra (English)
     val starMalayalam: String,        // Nakshatra (Malayalam script)
     val tithi: String,                // Tithi (English)
@@ -57,7 +73,14 @@ data class KeralaDayDetails(
     val paksham: String,
     val pakshamMalayalam: String,
     val moonPhase: MoonPhase,
+    val moonPhaseNote: String = "",
     val holidays: List<String>,
+    val holidayMalayalamTitles: List<String> = emptyList(),
+    val localHolidays: List<LocalHoliday> = emptyList(),
+    val restrictedHolidays: List<RestrictedHoliday> = emptyList(),
+    val notableEvents: List<String> = emptyList(),
+    val isBankHolidayFlag: Boolean = false,
+    val bankHolidayNote: String? = null,
     val sunrise: String,
     val sunset: String,
     val rahuKalam: String,
@@ -66,13 +89,16 @@ data class KeralaDayDetails(
     val fromOfficialDataset: Boolean
 ) {
     val hasHoliday: Boolean get() = holidays.isNotEmpty()
+    val hasLocalHoliday: Boolean get() = localHolidays.isNotEmpty()
+    val hasRestrictedHoliday: Boolean get() = restrictedHolidays.isNotEmpty()
+    val hasNotableEvents: Boolean get() = notableEvents.isNotEmpty()
     val isSunday: Boolean get() = date.isSunday
     val isSecondSaturday: Boolean get() = date.isSecondSaturday
     val isRedDay: Boolean get() = isSunday || isSecondSaturday || hasHoliday
     val weeklyOffLabel: String?
         get() = when {
-            isSecondSaturday -> "Second Saturday"
-            isSunday -> "Sunday"
+            isSecondSaturday -> "Second Saturday • Closed Public Holiday"
+            isSunday -> "Sunday • Closed Public Holiday"
             else -> null
         }
 }
