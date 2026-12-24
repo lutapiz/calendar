@@ -117,9 +117,8 @@ import com.example.ui.components.DiaryEditorSheet
 import com.example.ui.components.DueTodayReminderBanner
 import com.example.ui.components.ReminderEditorSheet
 import com.example.ui.theme.AlmanacTheme
-import com.google.firebase.Firebase
+import com.example.cloud.getFirebaseAuthOrNull
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.auth
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -172,25 +171,27 @@ fun KeralaCalendarApp(
 
     val coroutineScope = rememberCoroutineScope()
     val cloudBackupPrefs = remember(context) { CloudBackupPrefs(context) }
-    val cloudBackupRepo = remember(context) { CloudBackupRepository(context) }
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
+    val cloudBackupRepo = remember(context) { CloudBackupRepository.createOrNull(context) }
+    val firebaseAuth = remember(context) { getFirebaseAuthOrNull(context) }
+    var currentUser by remember { mutableStateOf(firebaseAuth?.currentUser) }
     var localBackupState by remember { mutableStateOf(cloudBackupPrefs.read()) }
     var cloudBackupInfo by remember { mutableStateOf<CloudBackupInfo?>(null) }
     var isCloudBusy by remember { mutableStateOf(false) }
     var cloudStatusMessage by remember { mutableStateOf<String?>(null) }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(firebaseAuth) {
+        if (firebaseAuth == null) return@DisposableEffect onDispose {}
         val authListener = FirebaseAuth.AuthStateListener { auth ->
             currentUser = auth.currentUser
         }
-        Firebase.auth.addAuthStateListener(authListener)
-        onDispose { Firebase.auth.removeAuthStateListener(authListener) }
+        firebaseAuth.addAuthStateListener(authListener)
+        onDispose { firebaseAuth.removeAuthStateListener(authListener) }
     }
 
     // Check cloud backup metadata & run due automatic Daily/Weekly backup when signed in
-    LaunchedEffect(currentUser?.uid) {
+    LaunchedEffect(currentUser?.uid, cloudBackupRepo) {
         val user = currentUser
-        if (user == null) {
+        if (user == null || cloudBackupRepo == null) {
             cloudBackupInfo = null
             CloudBackupScheduler.cancel(context)
             return@LaunchedEffect
@@ -963,13 +964,14 @@ fun KeralaCalendarApp(
             statusMessage = cloudStatusMessage,
             onDismiss = { showCloudBackupSheet = false },
             onSignedIn = {
-                currentUser = Firebase.auth.currentUser
+                currentUser = firebaseAuth?.currentUser
                 val state = cloudBackupPrefs.read()
                 localBackupState = state
                 CloudBackupScheduler.applySchedule(context, state.schedule)
                 cloudStatusMessage = "Signed in with Google"
+                val repo = cloudBackupRepo ?: return@CloudBackupSheet
                 coroutineScope.launch {
-                    cloudBackupRepo.fetchBackupInfo().onSuccess { info ->
+                    repo.fetchBackupInfo().onSuccess { info ->
                         cloudBackupInfo = info
                     }
                 }
@@ -988,11 +990,16 @@ fun KeralaCalendarApp(
                 cloudStatusMessage = "Auto backup set to ${newSchedule.label}"
             },
             onBackupNow = {
+                val repo = cloudBackupRepo
+                if (repo == null) {
+                    cloudStatusMessage = "Cloud backup is not configured in this build. Your data is saved offline."
+                    return@CloudBackupSheet
+                }
                 coroutineScope.launch {
                     isCloudBusy = true
                     cloudStatusMessage = null
                     val (diaries, reminders) = viewModel.getSnapshotForBackup()
-                    cloudBackupRepo.backupNow(diaries, reminders, localBackupState.schedule)
+                    repo.backupNow(diaries, reminders, localBackupState.schedule)
                         .onSuccess { info ->
                             cloudBackupPrefs.recordBackup(info.diaryCount, info.reminderCount, info.lastBackupAtMillis)
                             localBackupState = cloudBackupPrefs.read()
@@ -1007,10 +1014,15 @@ fun KeralaCalendarApp(
                 }
             },
             onRestoreNow = {
+                val repo = cloudBackupRepo
+                if (repo == null) {
+                    cloudStatusMessage = "Cloud backup is not configured in this build. Your data is saved offline."
+                    return@CloudBackupSheet
+                }
                 coroutineScope.launch {
                     isCloudBusy = true
                     cloudStatusMessage = null
-                    cloudBackupRepo.restoreFromCloud()
+                    repo.restoreFromCloud()
                         .onSuccess { snapshot ->
                             viewModel.mergeRestoredData(snapshot.diaries, snapshot.reminders)
                                 .onSuccess {

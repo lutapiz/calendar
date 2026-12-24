@@ -288,8 +288,17 @@ class CloudBackupRepository(private val db: FirebaseFirestore) {
         )
     }
 
-    private companion object {
-        val DATE_ISO_REGEX = Regex("""^\d{4}-\d{2}-\d{2}$""")
-        val VALID_ID_REGEX = Regex("""^[a-zA-Z0-9_\-]+$""")
+    companion object {
+        private val DATE_ISO_REGEX = Regex("""^\d{4}-\d{2}-\d{2}$""")
+        private val VALID_ID_REGEX = Regex("""^[a-zA-Z0-9_\-]+$""")
+
+        fun createOrNull(context: Context): CloudBackupRepository? {
+            if (!isFirebaseAvailable(context)) return null
+            return try {
+                CloudBackupRepository(context)
+            } catch (_: Exception) {
+                null
+            }
+        }
     }
 }
