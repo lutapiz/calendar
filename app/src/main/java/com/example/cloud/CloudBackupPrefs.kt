@@ -2,11 +2,12 @@ package com.example.cloud
 
 import android.content.Context
 
-enum class BackupSchedule(val label: String, val intervalMillis: Long?) {
-    OFF("Off", null),
-    MANUAL("Manual only", null),
-    DAILY("Daily", 24L * 60L * 60L * 1000L),
-    WEEKLY("Weekly", 7L * 24L * 60L * 60L * 1000L);
+enum class BackupSchedule(val label: String, val intervalMillis: Long?, val description: String) {
+    OFF("Off", null, "Automatic backups are turned off."),
+    MANUAL("Manual only", null, "Back up only when you tap Back Up Now."),
+    DAILY("Daily", 24L * 60L * 60L * 1000L, "Automatically backs up once every 24 hours."),
+    WEEKLY("Weekly", 7L * 24L * 60L * 60L * 1000L, "Automatically backs up once every 7 days."),
+    MONTHLY("Monthly", 30L * 24L * 60L * 60L * 1000L, "Automatically backs up once every 30 days.");
 
     companion object {
         fun fromRaw(raw: String?): BackupSchedule =
@@ -20,7 +21,12 @@ data class CloudBackupLocalState(
     val lastRestoreAtMillis: Long = 0L,
     val lastDiaryCount: Int = 0,
     val lastReminderCount: Int = 0
-)
+) {
+    fun nextScheduledBackupMillis(): Long? {
+        val interval = schedule.intervalMillis ?: return null
+        return if (lastBackupAtMillis > 0L) lastBackupAtMillis + interval else null
+    }
+}
 
 class CloudBackupPrefs(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

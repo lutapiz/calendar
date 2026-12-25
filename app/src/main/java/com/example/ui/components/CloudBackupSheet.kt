@@ -1,5 +1,8 @@
 package com.example.ui.components
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,7 +26,9 @@ import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.CloudUpload
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Logout
+import androidx.compose.material.icons.outlined.Save
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -58,8 +63,10 @@ import androidx.credentials.CredentialManager
 import com.example.cloud.BackupSchedule
 import com.example.cloud.CloudBackupInfo
 import com.example.cloud.CloudBackupLocalState
+import com.example.cloud.LocalBackupJson
 import com.example.cloud.onGoogleSignInClicked
 import com.example.cloud.signOutGoogleAccount
+import com.example.security.AppLockSession
 import com.example.ui.theme.AlmanacTheme
 import com.google.firebase.auth.FirebaseUser
 import java.text.SimpleDateFormat
@@ -70,6 +77,7 @@ import java.util.Locale
 @Composable
 fun CloudBackupSheet(
     currentUser: FirebaseUser?,
+    isFirebaseConfigured: Boolean,
     localBackupState: CloudBackupLocalState,
     cloudBackupInfo: CloudBackupInfo?,
     isBusy: Boolean,
@@ -79,7 +87,9 @@ fun CloudBackupSheet(
     onSignedOut: () -> Unit,
     onScheduleChange: (BackupSchedule) -> Unit,
     onBackupNow: () -> Unit,
-    onRestoreNow: () -> Unit
+    onRestoreNow: () -> Unit,
+    onLocalExportBackup: (Uri) -> Unit,
+    onLocalImportBackup: (Uri) -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = LocalContext.current
@@ -90,6 +100,19 @@ fun CloudBackupSheet(
     var isSigningIn by remember { mutableStateOf(false) }
     var authError by remember { mutableStateOf<String?>(null) }
     var confirmRestore by remember { mutableStateOf(false) }
+    var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) onLocalExportBackup(uri)
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) pendingImportUri = uri
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -185,7 +208,14 @@ fun CloudBackupSheet(
                             textAlign = TextAlign.Center
                         )
 
-                        if (authError != null) {
+                        if (!isFirebaseConfigured) {
+                            Text(
+                                text = "Google Cloud sign-in isn't configured in this build (add GOOGLE_SERVICES_JSON to GitHub Secrets and rebuild). Use On-Device Backup below right now — you can save directly to your phone or Google Drive.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                        } else if (authError != null) {
                             Text(
                                 text = authError.orEmpty(),
                                 style = MaterialTheme.typography.bodySmall,
@@ -217,7 +247,7 @@ fun CloudBackupSheet(
                                     }
                                 )
                             },
-                            enabled = !isSigningIn,
+                            enabled = isFirebaseConfigured && !isSigningIn,
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -231,7 +261,11 @@ fun CloudBackupSheet(
                                     strokeWidth = 2.dp
                                 )
                             } else {
-                                Text("Sign in with Google", fontWeight = FontWeight.Bold)
+                                Text(
+                                    text = if (isFirebaseConfigured) "Sign in with Google"
+                                    else "Google Sign-In Not Configured",
+                                    fontWeight = FontWeight.Bold
+                                )
                             }
                         }
                     }
@@ -365,47 +399,7 @@ fun CloudBackupSheet(
                     }
                 }
 
-                // Automatic Backup Schedule
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Schedule,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = "Auto Backup Schedule",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        BackupSchedule.entries.forEach { option ->
-                            FilterChip(
-                                selected = localBackupState.schedule == option,
-                                onClick = { onScheduleChange(option) },
-                                enabled = !isBusy,
-                                label = { Text(option.label) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                ),
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .testTag("backup_schedule_${option.name.lowercase()}")
-                            )
-                        }
-                    }
-                }
-
-                // Primary Actions
+                // Primary Actions (Cloud)
                 Button(
                     onClick = onBackupNow,
                     enabled = !isBusy,
@@ -463,6 +457,156 @@ fun CloudBackupSheet(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+
+            // Always-visible Backup Interval Setting
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Schedule,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = "Backup Interval",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        BackupSchedule.entries.forEach { option ->
+                            FilterChip(
+                                selected = localBackupState.schedule == option,
+                                onClick = { onScheduleChange(option) },
+                                enabled = !isBusy,
+                                label = { Text(option.label) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                ),
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("backup_schedule_${option.name.lowercase()}")
+                            )
+                        }
+                    }
+                    val nextMillis = localBackupState.nextScheduledBackupMillis()
+                    Text(
+                        text = buildString {
+                            append(localBackupState.schedule.description)
+                            if (currentUser != null && nextMillis != null) {
+                                append(" Next due: ${formatBackupTimestamp(nextMillis)}.")
+                            } else if (currentUser == null && localBackupState.schedule.intervalMillis != null) {
+                                append(" Automatic cloud sync starts once Google Sign-In is connected.")
+                            }
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            // On-Device / Google Drive Backup File (always works, zero permissions)
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = "On-Device / Drive Backup File",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = if (localBackupState.lastBackupAtMillis > 0L) {
+                            "Last backup: ${formatBackupTimestamp(localBackupState.lastBackupAtMillis)} (${localBackupState.lastDiaryCount} diary entries • ${localBackupState.lastReminderCount} reminders)"
+                        } else {
+                            "Save a backup JSON file directly to your phone or Google Drive anytime—works fully offline."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (!statusMessage.isNullOrBlank() && currentUser == null) {
+                        Text(
+                            text = statusMessage,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = almanac.kasavuGold,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                AppLockSession.suppressNextRelock()
+                                exportLauncher.launch(LocalBackupJson.defaultFileName())
+                            },
+                            enabled = !isBusy,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("local_backup_export_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Save,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Save File")
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                AppLockSession.suppressNextRelock()
+                                importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                            },
+                            enabled = !isBusy,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("local_backup_import_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.FolderOpen,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Restore File")
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -488,6 +632,34 @@ fun CloudBackupSheet(
             },
             dismissButton = {
                 TextButton(onClick = { confirmRestore = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    pendingImportUri?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { pendingImportUri = null },
+            title = { Text("Restore from Backup File?") },
+            text = {
+                Text(
+                    "Diary entries and reminders from the selected backup file will be merged with this device. Newer local items will be kept."
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        pendingImportUri = null
+                        onLocalImportBackup(uri)
+                    },
+                    modifier = Modifier.testTag("confirm_local_restore_button")
+                ) {
+                    Text("Restore")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingImportUri = null }) {
                     Text("Cancel")
                 }
             }

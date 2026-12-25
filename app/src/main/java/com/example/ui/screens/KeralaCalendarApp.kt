@@ -117,6 +117,7 @@ import com.example.ui.components.DiaryEditorSheet
 import com.example.ui.components.DueTodayReminderBanner
 import com.example.ui.components.ReminderEditorSheet
 import com.example.ui.theme.AlmanacTheme
+import com.example.cloud.LocalBackupJson
 import com.example.cloud.getFirebaseAuthOrNull
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
@@ -958,6 +959,7 @@ fun KeralaCalendarApp(
     if (showCloudBackupSheet) {
         CloudBackupSheet(
             currentUser = currentUser,
+            isFirebaseConfigured = firebaseAuth != null,
             localBackupState = localBackupState,
             cloudBackupInfo = cloudBackupInfo,
             isBusy = isCloudBusy,
@@ -986,8 +988,12 @@ fun KeralaCalendarApp(
             onScheduleChange = { newSchedule ->
                 cloudBackupPrefs.setSchedule(newSchedule)
                 localBackupState = cloudBackupPrefs.read()
-                CloudBackupScheduler.applySchedule(context, newSchedule)
-                cloudStatusMessage = "Auto backup set to ${newSchedule.label}"
+                if (currentUser != null && cloudBackupRepo != null) {
+                    CloudBackupScheduler.applySchedule(context, newSchedule)
+                } else {
+                    CloudBackupScheduler.cancel(context)
+                }
+                cloudStatusMessage = "Backup interval set to ${newSchedule.label}"
             },
             onBackupNow = {
                 val repo = cloudBackupRepo
@@ -1038,6 +1044,57 @@ fun KeralaCalendarApp(
                         }
                         .onFailure { err ->
                             cloudStatusMessage = err.localizedMessage ?: "Restore failed. Check internet connection."
+                        }
+                    isCloudBusy = false
+                }
+            },
+            onLocalExportBackup = { uri ->
+                coroutineScope.launch {
+                    isCloudBusy = true
+                    cloudStatusMessage = null
+                    val (diaries, reminders) = viewModel.getSnapshotForBackup()
+                    LocalBackupJson.writeToUri(
+                        context = context,
+                        uri = uri,
+                        diaries = diaries,
+                        reminders = reminders,
+                        schedule = localBackupState.schedule
+                    ).onSuccess { (diaryCount, reminderCount) ->
+                        cloudBackupPrefs.recordBackup(diaryCount, reminderCount)
+                        localBackupState = cloudBackupPrefs.read()
+                        cloudStatusMessage = "Saved backup file ($diaryCount diary entries & $reminderCount reminders)"
+                        viewModel.showMessage("Backup file saved")
+                    }.onFailure { err ->
+                        cloudStatusMessage = err.localizedMessage ?: "Could not save backup file."
+                    }
+                    isCloudBusy = false
+                }
+            },
+            onLocalImportBackup = { uri ->
+                coroutineScope.launch {
+                    isCloudBusy = true
+                    cloudStatusMessage = null
+                    LocalBackupJson.readFromUri(context, uri)
+                        .onSuccess { payload ->
+                            viewModel.mergeRestoredData(payload.diaries, payload.reminders)
+                                .onSuccess {
+                                    payload.schedule?.let { restoredSchedule ->
+                                        cloudBackupPrefs.setSchedule(restoredSchedule)
+                                        if (currentUser != null && cloudBackupRepo != null) {
+                                            CloudBackupScheduler.applySchedule(context, restoredSchedule)
+                                        }
+                                    }
+                                    cloudBackupPrefs.recordRestore(payload.diaries.size, payload.reminders.size)
+                                    localBackupState = cloudBackupPrefs.read()
+                                    cloudStatusMessage = "Restored ${payload.diaries.size} diary entries & ${payload.reminders.size} reminders from file"
+                                    viewModel.showMessage("Backup file restored")
+                                }
+                                .onFailure { err ->
+                                    cloudStatusMessage = err.localizedMessage ?: "Failed to apply restored backup."
+                                }
+                        }
+                        .onFailure { err ->
+                            cloudStatusMessage = err.localizedMessage ?: "Could not read backup file."
                         }
                     isCloudBusy = false
                 }
