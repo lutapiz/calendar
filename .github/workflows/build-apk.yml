@@ -334,7 +334,8 @@ jobs:
           - **v1.1.5:** Automated APK builds and GitHub Releases via GitHub Actions.
           - **v1.1.6:** GitHub sync release preparing \`Kerala_calendar (1.1.6).apk\`.
           - **v1.1.7:** Safe offline startup without Firebase config, Android 16 compatibility, always-visible Backup Interval selector (Off / Manual only / Daily / Weekly / Monthly), working offline On-Device / Drive JSON backup & restore, separate local/cloud backup timestamps, and updated Firestore rules for Monthly schedule.
-          - **v${VERSION_NAME} (this build):** Persistent workspace signing key with strict SHA-256 verification so every update installs in place without uninstalling and matches \`app/google-services.json\`.
+          - **v1.1.8:** Persistent workspace signing key with strict SHA-256 verification so every update installs in place without uninstalling and matches \`app/google-services.json\`.
+          - **v${VERSION_NAME} (this build):** Version bump and GitHub sync release preparing \`${ASSET_NAME}\` with the same application ID and verified persistent signing key for in-place updates.
           EOF
 
           gh release create "$RELEASE_TAG" "$ASSET_PATH" \

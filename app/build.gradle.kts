@@ -18,8 +18,8 @@ android {
     targetSdk = 37
     versionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull()?.takeIf { it > 0 }
       ?: System.getenv("VERSION_CODE")?.toIntOrNull()?.takeIf { it > 0 }
-      ?: 4
-    versionName = "1.1.8"
+      ?: 5
+    versionName = "1.1.9"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
