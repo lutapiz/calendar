@@ -119,6 +119,7 @@ jobs:
           echo "Ready using ${KEY_SOURCE}."
 
       - name: Restore Firebase configuration
+        id: firebase
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
           GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
@@ -126,38 +127,53 @@ jobs:
           set -euo pipefail
           TARGET_FILE="app/google-services.json"
 
-          if [ -f "$TARGET_FILE" ] && [ -s "$TARGET_FILE" ]; then
-            echo "Using existing ${TARGET_FILE}."
-          elif [ -n "${GOOGLE_SERVICES_JSON_B64:-}" ]; then
-            echo "Restoring ${TARGET_FILE} from GOOGLE_SERVICES_JSON_B64 secret..."
-            printf '%s' "$GOOGLE_SERVICES_JSON_B64" | tr -d '\r\n ' | base64 --decode > "$TARGET_FILE"
-          elif [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then
-            echo "Restoring ${TARGET_FILE} from GOOGLE_SERVICES_JSON secret..."
-            printf '%s' "$GOOGLE_SERVICES_JSON" > "$TARGET_FILE"
-          else
-            echo "::warning::${TARGET_FILE} is not present and neither GOOGLE_SERVICES_JSON nor GOOGLE_SERVICES_JSON_B64 secret is set. APK will build in offline-only mode (Google Cloud Sign-In disabled; On-Device / Drive file backup still works)."
+          is_valid_firebase_json() {
+            local candidate="$1"
+            [ -f "$candidate" ] && [ -s "$candidate" ] || return 1
+            if command -v jq >/dev/null 2>&1; then
+              jq -e '.project_info.project_id and .client[0]' "$candidate" >/dev/null 2>&1
+            else
+              python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['project_info']['project_id'] and d['client'][0]" "$candidate" >/dev/null 2>&1
+            fi
+          }
+
+          if is_valid_firebase_json "$TARGET_FILE"; then
+            echo "firebase_status=enabled (repository file)" >> "$GITHUB_OUTPUT"
+            echo "Verified existing ${TARGET_FILE} is valid JSON."
             exit 0
           fi
 
-          if [ ! -s "$TARGET_FILE" ]; then
-            echo "::error::${TARGET_FILE} is empty."
+          if [ -e "$TARGET_FILE" ]; then
+            echo "::warning::Existing ${TARGET_FILE} is empty or invalid JSON; checking GitHub secrets or falling back to offline-only mode."
             rm -f "$TARGET_FILE"
-            exit 1
           fi
 
-          if command -v jq >/dev/null 2>&1; then
-            if ! jq -e '.project_info.project_id and .client[0]' "$TARGET_FILE" >/dev/null 2>&1; then
-              echo "::error::${TARGET_FILE} is not a valid Firebase google-services.json file."
-              rm -f "$TARGET_FILE"
-              exit 1
+          tmp_file="$(mktemp "${RUNNER_TEMP}/google-services-XXXXXX.json")"
+          trap 'rm -f "$tmp_file"' EXIT
+
+          if [ -n "${GOOGLE_SERVICES_JSON_B64:-}" ]; then
+            if printf '%s' "$GOOGLE_SERVICES_JSON_B64" | tr -d '\r\n ' | base64 --decode > "$tmp_file" 2>/dev/null && is_valid_firebase_json "$tmp_file"; then
+              mv "$tmp_file" "$TARGET_FILE"
+              echo "firebase_status=enabled (GOOGLE_SERVICES_JSON_B64)" >> "$GITHUB_OUTPUT"
+              echo "Restored and verified ${TARGET_FILE} from GOOGLE_SERVICES_JSON_B64 secret."
+              exit 0
             fi
-          elif ! python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['project_info']['project_id'] and d['client'][0]" "$TARGET_FILE" >/dev/null 2>&1; then
-            echo "::error::${TARGET_FILE} is not a valid Firebase google-services.json file."
-            rm -f "$TARGET_FILE"
-            exit 1
+            echo "::warning::GOOGLE_SERVICES_JSON_B64 secret is not valid Base64-encoded Firebase JSON. Ignoring it."
           fi
 
-          echo "Verified ${TARGET_FILE} is present and valid JSON."
+          if [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > "$tmp_file"
+            if is_valid_firebase_json "$tmp_file"; then
+              mv "$tmp_file" "$TARGET_FILE"
+              echo "firebase_status=enabled (GOOGLE_SERVICES_JSON)" >> "$GITHUB_OUTPUT"
+              echo "Restored and verified ${TARGET_FILE} from GOOGLE_SERVICES_JSON secret."
+              exit 0
+            fi
+            echo "::warning::GOOGLE_SERVICES_JSON secret is not valid Firebase JSON (paste the full file contents, not the file path). Ignoring it."
+          fi
+
+          echo "firebase_status=offline-only" >> "$GITHUB_OUTPUT"
+          echo "::warning::No valid Firebase config found. Building APK in offline-only mode (Google Cloud Sign-In disabled; calendar, reminders, diary, and On-Device / Drive file backup still work)."
 
       - name: Build debug APK
         env:
@@ -299,6 +315,7 @@ jobs:
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
           APP_VERSION_CODE: ${{ steps.version.outputs.app_version_code }}
           KEYSTORE_SOURCE: ${{ steps.keystore.outputs.keystore_source }}
+          FIREBASE_STATUS: ${{ steps.firebase.outputs.firebase_status }}
           RELEASE_TAG: debug-apk-build-${{ github.run_number }}-${{ github.run_attempt }}
           RELEASE_TITLE: Kerala_calendar v${{ steps.version.outputs.version_name }} (Build #${{ github.run_number }})
         run: |
@@ -344,6 +361,7 @@ jobs:
               echo "- **Release Tag:** \`${fetched_tag}\`"
               echo "- **Version:** \`${VERSION_NAME}\` (versionCode \`${APP_VERSION_CODE}\`)"
               echo "- **Signing Key Source:** ${KEYSTORE_SOURCE}"
+              echo "- **Firebase Cloud Backup:** ${FIREBASE_STATUS}"
               echo "- **APK Asset Filename:** \`${asset_verified}\`"
               echo "- **Release Page:** [Download from GitHub Releases](${release_url})"
               echo ""
