@@ -102,7 +102,32 @@ jobs:
           fi
 
           keystore_file="${RUNNER_TEMP}/release-signing.jks"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$keystore_file"
+          normalized_keystore="$(printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ')"
+          if [[ "$normalized_keystore" == data:* ]] && [[ "$normalized_keystore" == *";base64,"* ]]; then
+            normalized_keystore="${normalized_keystore#*;base64,}"
+          fi
+
+          if [[ ! "$normalized_keystore" =~ ^[A-Za-z0-9+/]*={0,2}$ ]]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 contains characters that are not valid Base64. Regenerate the secret using 'base64 -w 0 <keystore-file>'."
+            exit 1
+          fi
+
+          keystore_length="${#normalized_keystore}"
+          keystore_remainder=$((keystore_length % 4))
+          if [ "$keystore_remainder" -eq 1 ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 has an invalid Base64 length. Regenerate the secret using 'base64 -w 0 <keystore-file>'."
+            exit 1
+          elif [ "$keystore_remainder" -eq 2 ]; then
+            normalized_keystore="${normalized_keystore}=="
+          elif [ "$keystore_remainder" -eq 3 ]; then
+            normalized_keystore="${normalized_keystore}="
+          fi
+
+          if ! printf '%s' "$normalized_keystore" | base64 --decode > "$keystore_file"; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 could not be decoded. Regenerate the secret using 'base64 -w 0 <keystore-file>'."
+            rm -f "$keystore_file"
+            exit 1
+          fi
           chmod 600 "$keystore_file"
 
           if [ ! -f "$keystore_file" ] || [ ! -s "$keystore_file" ]; then
@@ -111,10 +136,16 @@ jobs:
             exit 1
           fi
 
-          sha256="$("${JAVA_HOME}/bin/keytool" -list -v \
-            -keystore "$keystore_file" \
-            -storepass "$KEYSTORE_PASSWORD" \
-            -alias "$KEY_ALIAS" | sed -nE 's/^[[:space:]]*SHA256:[[:space:]]*([0-9A-Fa-f:]+).*/\1/p' | head -n 1 | tr 'a-f' 'A-F')"
+          if ! keytool_output="$("${JAVA_HOME}/bin/keytool" -list -v \
+              -keystore "$keystore_file" \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -alias "$KEY_ALIAS" 2>&1)"; then
+            echo "::error::Could not verify release keystore with provided KEYSTORE_PASSWORD and KEY_ALIAS."
+            rm -f "$keystore_file"
+            exit 1
+          fi
+
+          sha256="$(printf '%s\n' "$keytool_output" | sed -nE 's/^[[:space:]]*SHA256:[[:space:]]*([0-9A-Fa-f:]+).*/\1/p' | head -n 1 | tr 'a-f' 'A-F')"
 
           if [ -z "$sha256" ]; then
             echo "::error::Could not verify release keystore with provided KEYSTORE_PASSWORD and KEY_ALIAS."
