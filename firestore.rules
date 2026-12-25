@@ -62,7 +62,7 @@ service cloud.firestore {
       return data.lastBackupAt is timestamp && data.lastBackupAt <= request.time &&
              data.diaryCount is int && data.diaryCount >= 0 && data.diaryCount <= 10000 &&
              data.reminderCount is int && data.reminderCount >= 0 && data.reminderCount <= 10000 &&
-             data.schedule is string && data.schedule in ['OFF', 'MANUAL', 'DAILY', 'WEEKLY'] &&
+             data.schedule is string && data.schedule in ['OFF', 'MANUAL', 'DAILY', 'WEEKLY', 'MONTHLY'] &&
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
 

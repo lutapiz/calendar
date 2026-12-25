@@ -1,4 +1,4 @@
-name: Build Debug APK
+name: Build Signed Release APK
 
 on:
   push:
@@ -10,8 +10,8 @@ permissions:
   contents: write
 
 jobs:
-  build-debug-apk:
-    name: Build Debug APK and Publish Release
+  build-release-apk:
+    name: Build Signed Release APK and Publish Release
     runs-on: ubuntu-latest
 
     steps:
@@ -77,13 +77,13 @@ jobs:
           echo "app_version_code=${APP_VERSION_CODE}" >> "$GITHUB_OUTPUT"
           echo "Detected versionName=${VERSION_NAME}, versionCode=${APP_VERSION_CODE}"
 
-      - name: Prepare consistent debug keystore
+      - name: Decode release keystore from GitHub Secrets
+        id: keystore
         env:
-          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
-          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
-          DEBUG_STORE_PASSWORD: ${{ secrets.DEBUG_STORE_PASSWORD }}
-          DEBUG_KEY_ALIAS: ${{ secrets.DEBUG_KEY_ALIAS }}
-          DEBUG_KEY_PASSWORD: ${{ secrets.DEBUG_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
           if [ ! -x "${JAVA_HOME}/bin/keytool" ]; then
@@ -91,48 +91,40 @@ jobs:
             exit 1
           fi
 
-          STORE_PASS="${DEBUG_STORE_PASSWORD:-android}"
-          KEY_ALIAS="${DEBUG_KEY_ALIAS:-androiddebugkey}"
-
-          if [ -f "./debug.keystore" ]; then
-            echo "Using existing ./debug.keystore."
-          elif [ -n "${DEBUG_KEYSTORE_B64:-}" ]; then
-            echo "Decoding persistent debug keystore from DEBUG_KEYSTORE_B64 secret..."
-            printf '%s' "$DEBUG_KEYSTORE_B64" | tr -d '\r\n ' | base64 --decode > ./debug.keystore
-          elif [ -n "${DEBUG_KEYSTORE_BASE64:-}" ]; then
-            echo "Decoding persistent debug keystore from DEBUG_KEYSTORE_BASE64 secret..."
-            printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > ./debug.keystore
-          elif [ -f "./debug.keystore.base64" ]; then
-            echo "Decoding persistent debug keystore from repository debug.keystore.base64..."
-            tr -d '\r\n ' < ./debug.keystore.base64 | base64 --decode > ./debug.keystore
-          else
-            echo "No persistent keystore configured; creating fallback ./debug.keystore for this run..."
-            "${JAVA_HOME}/bin/keytool" -genkeypair -noprompt \
-              -keystore ./debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -dname "CN=Android Debug,O=Android,C=US" \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000
-          fi
-
-          if [ ! -f "./debug.keystore" ] || [ ! -s "./debug.keystore" ]; then
-            echo "::error::Failed to prepare a non-empty ./debug.keystore file."
+          if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ] || [ -z "${KEYSTORE_PASSWORD:-}" ] || [ -z "${KEY_ALIAS:-}" ] || [ -z "${KEY_PASSWORD:-}" ]; then
+            echo "::error::Missing required release signing secrets. Add ANDROID_KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD in GitHub Settings -> Secrets and variables -> Actions."
             exit 1
           fi
 
-          if [ "$STORE_PASS" != "android" ] || [ "$KEY_ALIAS" != "androiddebugkey" ] || [ "${DEBUG_KEY_PASSWORD:-android}" != "android" ]; then
-            echo "::warning::Custom keystore credential secrets detected; app/build.gradle.kts debugConfig expects default android/androiddebugkey/android unless configured in Gradle."
+          if [ "$KEY_ALIAS" != "upload" ]; then
+            echo "::error::app/build.gradle.kts expects key alias 'upload' in its release signingConfig (AI Studio platform config). Recreate your keystore with -alias upload or set KEY_ALIAS to 'upload'."
+            exit 1
           fi
 
-          "${JAVA_HOME}/bin/keytool" -list \
-            -keystore ./debug.keystore \
-            -storepass "$STORE_PASS" \
-            -alias "$KEY_ALIAS" >/dev/null
+          keystore_file="${RUNNER_TEMP}/release-signing.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$keystore_file"
+          chmod 600 "$keystore_file"
 
-          echo "Verified ./debug.keystore is present and valid."
+          if [ ! -f "$keystore_file" ] || [ ! -s "$keystore_file" ]; then
+            echo "::error::Decoded release keystore file is missing or empty."
+            rm -f "$keystore_file"
+            exit 1
+          fi
+
+          sha256="$("${JAVA_HOME}/bin/keytool" -list -v \
+            -keystore "$keystore_file" \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -alias "$KEY_ALIAS" | sed -nE 's/^[[:space:]]*SHA256:[[:space:]]*([0-9A-Fa-f:]+).*/\1/p' | head -n 1 | tr 'a-f' 'A-F')"
+
+          if [ -z "$sha256" ]; then
+            echo "::error::Could not verify release keystore with provided KEYSTORE_PASSWORD and KEY_ALIAS."
+            rm -f "$keystore_file"
+            exit 1
+          fi
+
+          echo "keystore_file=${keystore_file}" >> "$GITHUB_OUTPUT"
+          echo "cert_sha256=${sha256}" >> "$GITHUB_OUTPUT"
+          echo "Decoded and verified release keystore (public SHA-256: ${sha256})."
 
       - name: Restore Firebase configuration
         env:
@@ -151,7 +143,7 @@ jobs:
             echo "Restoring ${TARGET_FILE} from GOOGLE_SERVICES_JSON secret..."
             printf '%s' "$GOOGLE_SERVICES_JSON" > "$TARGET_FILE"
           else
-            echo "::warning::${TARGET_FILE} is not present and neither GOOGLE_SERVICES_JSON nor GOOGLE_SERVICES_JSON_B64 secret is set. APK will build in offline-only mode (Google Sign-In / Cloud Backup disabled)."
+            echo "::warning::${TARGET_FILE} is not present and neither GOOGLE_SERVICES_JSON nor GOOGLE_SERVICES_JSON_B64 secret is set. APK will build in offline-only mode (Google Cloud Sign-In disabled; On-Device / Drive file backup still works)."
             exit 0
           fi
 
@@ -175,18 +167,26 @@ jobs:
 
           echo "Verified ${TARGET_FILE} is present and valid JSON."
 
-      - name: Build debug APK
+      - name: Build signed release APK
         env:
-          APP_VERSION_CODE: ${{ steps.version.outputs.app_version_code }}
-        run: gradle :app:assembleDebug --stacktrace --no-daemon -PappVersionCode="${APP_VERSION_CODE}"
+          KEYSTORE_FILE: ${{ steps.keystore.outputs.keystore_file }}
+          KEYSTORE_PATH: ${{ steps.keystore.outputs.keystore_file }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ steps.version.outputs.app_version_code }}
+        run: gradle :app:assembleRelease --stacktrace --no-daemon -PappVersionCode="${VERSION_CODE}"
 
-      - name: Verify debug APK
+      - name: Verify signed release APK
+        env:
+          EXPECTED_SHA256: ${{ steps.keystore.outputs.cert_sha256 }}
         run: |
           set -euo pipefail
-          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          APK_PATH="app/build/outputs/apk/release/app-release.apk"
 
           if [ ! -e "$APK_PATH" ]; then
-            echo "::error::Expected debug APK not found at: ${APK_PATH}"
+            echo "::error::Expected release APK not found at: ${APK_PATH}"
             if [ -d "app/build/outputs/apk" ]; then
               echo "APK files discovered inside app/build/outputs/apk:"
               find app/build/outputs/apk -type f -name '*.apk' | sort || true
@@ -196,32 +196,38 @@ jobs:
             exit 1
           fi
 
-          if [ ! -f "$APK_PATH" ]; then
-            echo "::error::${APK_PATH} exists but is not a regular file."
+          if [ ! -f "$APK_PATH" ] || [ ! -s "$APK_PATH" ]; then
+            echo "::error::${APK_PATH} is not a non-empty regular file."
             exit 1
           fi
 
-          if [ ! -s "$APK_PATH" ]; then
-            echo "::error::${APK_PATH} exists but is empty."
-            exit 1
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          APKSIGNER=""
+          if [ -n "$SDK_ROOT" ] && [ -d "$SDK_ROOT/build-tools" ]; then
+            APKSIGNER="$(find "$SDK_ROOT/build-tools" -type f -name apksigner | sort -V | tail -n 1 || true)"
           fi
 
-          case "$APK_PATH" in
-            *.apk) ;;
-            *)
-              echo "::error::${APK_PATH} does not have the .apk extension."
+          if [ -n "$APKSIGNER" ]; then
+            sig_out="$("$APKSIGNER" verify --print-certs "$APK_PATH")"
+            apk_sha256="$(printf '%s\n' "$sig_out" | sed -nE 's/.*SHA-256 digest:[[:space:]]*([0-9A-Fa-f]+).*/\1/p' | head -n 1 | tr 'a-f' 'A-F')"
+            expected_compact="$(printf '%s' "$EXPECTED_SHA256" | tr -d ':')"
+            if [ -z "$apk_sha256" ] || [ "$apk_sha256" != "$expected_compact" ]; then
+              echo "::error::Release APK signature does not match the decoded keystore!"
               exit 1
-              ;;
-          esac
+            fi
+            echo "Verified APK signature matches persistent release keystore."
+          else
+            echo "::warning::apksigner not found on runner; skipping certificate cross-check."
+          fi
 
-          echo "Verified debug APK: ${APK_PATH} ($(wc -c < "$APK_PATH") bytes)"
+          echo "Verified signed release APK: ${APK_PATH} ($(wc -c < "$APK_PATH") bytes)"
 
-      - name: Upload debug APK artifact
+      - name: Upload signed release APK artifact
         id: upload_artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: app-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
       - name: Prepare APK release asset
@@ -230,10 +236,10 @@ jobs:
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
         run: |
           set -euo pipefail
-          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          APK_PATH="app/build/outputs/apk/release/app-release.apk"
 
           if [ ! -f "$APK_PATH" ] || [ ! -s "$APK_PATH" ]; then
-            echo "::error::Verified debug APK is missing or empty: ${APK_PATH}"
+            echo "::error::Verified release APK is missing or empty: ${APK_PATH}"
             exit 1
           fi
 
@@ -244,23 +250,15 @@ jobs:
           cp -- "$APK_PATH" "$asset_path"
 
           if [ ! -f "$asset_path" ] || [ ! -s "$asset_path" ]; then
-            echo "::error::Failed to copy debug APK to release asset path: ${asset_path}"
+            echo "::error::Failed to copy release APK to release asset path: ${asset_path}"
             exit 1
           fi
-
-          case "$asset_path" in
-            *.apk) ;;
-            *)
-              echo "::error::Prepared release asset does not end with .apk: ${asset_path}"
-              exit 1
-              ;;
-          esac
 
           echo "asset_name=${asset_name}" >> "$GITHUB_OUTPUT"
           echo "asset_path=${asset_path}" >> "$GITHUB_OUTPUT"
           echo "Prepared release asset: ${asset_name}"
 
-      - name: Publish APK to GitHub Releases
+      - name: Publish signed release APK to GitHub Releases
         id: publish_release
         continue-on-error: true
         env:
@@ -269,7 +267,7 @@ jobs:
           ASSET_NAME: ${{ steps.prepare_asset.outputs.asset_name }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
           APP_VERSION_CODE: ${{ steps.version.outputs.app_version_code }}
-          RELEASE_TAG: debug-apk-build-${{ github.run_number }}-${{ github.run_attempt }}
+          RELEASE_TAG: release-apk-build-${{ github.run_number }}-${{ github.run_attempt }}
           RELEASE_TITLE: Kerala_calendar v${{ steps.version.outputs.version_name }} (Build #${{ github.run_number }})
         run: |
           set -euo pipefail
@@ -285,17 +283,9 @@ jobs:
             exit 1
           fi
 
-          case "$ASSET_PATH" in
-            *.apk) ;;
-            *)
-              echo "::error::Prepared release asset does not have the .apk extension."
-              exit 1
-              ;;
-          esac
-
           notes_file="$(mktemp "${RUNNER_TEMP}/release-notes-XXXXXX.md")"
           cat <<EOF > "$notes_file"
-          This is an auto-generated debug APK built via GitHub Actions.
+          Signed release APK built automatically via GitHub Actions for in-place updates (no uninstall required).
 
           - **App Version:** \`${VERSION_NAME}\` (versionCode \`${APP_VERSION_CODE}\`)
           - **GitHub Actions Run Number:** ${GITHUB_RUN_NUMBER}
@@ -305,10 +295,10 @@ jobs:
 
           ### About / What's New
           - **Prior baseline (up to previous GitHub update):** Offline Kerala calendar data covering 2019–2027 with Kollavarsham (M.E.), Saka, and Hijri metadata, public/bank holidays, moon phases (pournami/amavasi), and festival/notable observances.
-          - **v1.1.5:** Automated debug APK builds and GitHub Releases via GitHub Actions, named \`Kerala_calendar (1.1.5).apk\`, with persistent signing support for in-place updates without uninstalling.
-          - **v${VERSION_NAME} (this build):** Version bump and GitHub sync release preparing \`${ASSET_NAME}\` with the same application ID and persistent debug signing key for seamless in-place updates.
-
-          > **Note:** Intended for testing only — this is **not** a Play Store production release. Signed with the app's consistent debug key for in-place updates without uninstalling.
+          - **v1.1.5:** Automated APK builds and GitHub Releases via GitHub Actions.
+          - **v1.1.6:** GitHub sync release preparing \`Kerala_calendar (1.1.6).apk\`.
+          - **v1.1.7:** Safe offline startup without Firebase config, Android 16 compatibility, always-visible Backup Interval selector (Off / Manual only / Daily / Weekly / Monthly), working offline On-Device / Drive JSON backup & restore, separate local/cloud backup timestamps, updated Firestore rules for Monthly schedule, and persistent signed **release** APK builds via GitHub Secrets for in-place updates without uninstalling.
+          - **v${VERSION_NAME} (this build):** Signed release APK update preparing \`${ASSET_NAME}\` with the same application ID and persistent release keystore for seamless in-place updates.
           EOF
 
           gh release create "$RELEASE_TAG" "$ASSET_PATH" \
@@ -317,6 +307,14 @@ jobs:
             --target "$GITHUB_SHA" \
             --notes-file "$notes_file" \
             --latest
+
+      - name: Clean up temporary release keystore
+        if: always()
+        env:
+          KEYSTORE_FILE: ${{ steps.keystore.outputs.keystore_file }}
+        run: |
+          rm -f "${KEYSTORE_FILE:-}" "${RUNNER_TEMP}/release-signing.jks"
+          echo "Temporary keystore cleaned up."
 
       - name: Report APK download result
         if: always()
@@ -327,15 +325,15 @@ jobs:
           ASSET_NAME: ${{ steps.prepare_asset.outputs.asset_name }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
           APP_VERSION_CODE: ${{ steps.version.outputs.app_version_code }}
-          RELEASE_TAG: debug-apk-build-${{ github.run_number }}-${{ github.run_attempt }}
+          RELEASE_TAG: release-apk-build-${{ github.run_number }}-${{ github.run_attempt }}
           RELEASE_TITLE: Kerala_calendar v${{ steps.version.outputs.version_name }} (Build #${{ github.run_number }})
         run: |
           set -euo pipefail
 
           if [ "$UPLOAD_OUTCOME" != "success" ]; then
-            echo "::warning::Debug APK artifact upload did not succeed (outcome: ${UPLOAD_OUTCOME})."
+            echo "::warning::Release APK artifact upload did not succeed (outcome: ${UPLOAD_OUTCOME})."
             {
-              echo "## Debug APK Build Result"
+              echo "## Signed Release APK Build Result"
               echo ""
               echo "- **Artifact Upload:** ${UPLOAD_OUTCOME}"
               echo "- **Release Publishing:** skipped or did not complete (outcome: ${PUBLISH_OUTCOME})"
@@ -353,24 +351,20 @@ jobs:
             if [ -z "$release_url" ] || [ -z "$asset_verified" ]; then
               echo "::warning::Release publishing reported success, but release verification could not confirm both URL and asset '${ASSET_NAME}'."
               {
-                echo "## Debug APK Build Result"
+                echo "## Signed Release APK Build Result"
                 echo ""
                 echo "- **Warning:** Could not fully verify the published GitHub Release."
-                echo "- **APK Build & Backup Artifact:** Succeeded. The normal GitHub Actions artifact named \`app-debug-apk\` remains available."
+                echo "- **Backup Artifact:** The GitHub Actions artifact named \`app-release-apk\` remains available."
               } >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
 
             echo "Release tag: ${fetched_tag}"
-            echo "Release title: ${fetched_title}"
             echo "Release URL: ${release_url}"
             echo "APK asset filename: ${asset_verified}"
-            echo "Version: ${VERSION_NAME} (versionCode ${APP_VERSION_CODE})"
-            echo "Download the APK directly from the Assets section of the GitHub Release page."
-            echo "Backup Actions artifact: app-debug-apk"
 
             {
-              echo "## Debug APK Build & Release Published"
+              echo "## Signed Release APK Published"
               echo ""
               echo "- **Release Title:** ${fetched_title}"
               echo "- **Release Tag:** \`${fetched_tag}\`"
@@ -378,17 +372,15 @@ jobs:
               echo "- **APK Asset Filename:** \`${asset_verified}\`"
               echo "- **Release Page:** [Download from GitHub Releases](${release_url})"
               echo ""
-              echo "Open the release page above and download \`${asset_verified}\` directly from the **Assets** section."
-              echo ""
-              echo "The normal GitHub Actions artifact named \`app-debug-apk\` is also available as a backup."
+              echo "The GitHub Actions artifact named \`app-release-apk\` is also available as a backup."
             } >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "::warning::GitHub Release publishing failed (outcome: ${PUBLISH_OUTCOME}). The APK build succeeded and the Actions artifact named 'app-debug-apk' remains available."
+            echo "::warning::GitHub Release publishing failed (outcome: ${PUBLISH_OUTCOME}). The backup artifact 'app-release-apk' remains available."
             {
-              echo "## Debug APK Build Result"
+              echo "## Signed Release APK Build Result"
               echo ""
               echo "- **Warning:** GitHub Release publishing failed (outcome: \`${PUBLISH_OUTCOME}\`)."
               echo "- **APK Build:** Succeeded."
-              echo "- **Backup Artifact:** The GitHub Actions artifact named \`app-debug-apk\` remains available for download from this workflow run."
+              echo "- **Backup Artifact:** \`app-release-apk\` remains available for download from this workflow run."
             } >> "$GITHUB_STEP_SUMMARY"
           fi

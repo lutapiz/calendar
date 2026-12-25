@@ -32,11 +32,16 @@ class ReminderBootReceiver : BroadcastReceiver() {
                     .getActiveReminders()
                 ReminderScheduler.syncAll(context.applicationContext, reminders)
 
-                val prefs = com.example.cloud.CloudBackupPrefs(context.applicationContext)
-                com.example.cloud.CloudBackupScheduler.applySchedule(
-                    context.applicationContext,
-                    prefs.read().schedule
-                )
+                val appContext = context.applicationContext
+                if (com.example.cloud.getFirebaseAuthOrNull(appContext)?.currentUser != null) {
+                    val prefs = com.example.cloud.CloudBackupPrefs(appContext)
+                    com.example.cloud.CloudBackupScheduler.applySchedule(
+                        appContext,
+                        prefs.read().schedule
+                    )
+                } else {
+                    com.example.cloud.CloudBackupScheduler.cancel(appContext)
+                }
             } finally {
                 pendingResult.finish()
             }

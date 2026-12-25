@@ -16,8 +16,10 @@ android {
     applicationId = "com.aistudio.keralacalendar.mrbkdl"
     minSdk = 24
     targetSdk = 37
-    versionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull()?.takeIf { it > 0 } ?: 2
-    versionName = "1.1.6"
+    versionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull()?.takeIf { it > 0 }
+      ?: System.getenv("VERSION_CODE")?.toIntOrNull()?.takeIf { it > 0 }
+      ?: 4
+    versionName = "1.1.8"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

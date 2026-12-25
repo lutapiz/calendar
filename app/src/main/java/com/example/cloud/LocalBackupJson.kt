@@ -6,6 +6,8 @@ import com.example.data.DiaryEntry
 import com.example.data.DiaryMood
 import com.example.data.ReminderItem
 import com.example.data.ReminderPriority
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -34,33 +36,37 @@ object LocalBackupJson {
         return "kerala_calendar_backup_$stamp.json"
     }
 
-    fun writeToUri(
+    suspend fun writeToUri(
         context: Context,
         uri: Uri,
         diaries: List<DiaryEntry>,
         reminders: List<ReminderItem>,
         schedule: BackupSchedule
-    ): Result<Pair<Int, Int>> = runCatching {
-        val payload = serialize(diaries, reminders, schedule)
-        val out = context.contentResolver.openOutputStream(uri, "wt")
-            ?: throw IllegalStateException("Could not open the selected file for writing.")
-        out.use { stream ->
-            stream.write(payload.toByteArray(Charsets.UTF_8))
-            stream.flush()
+    ): Result<Pair<Int, Int>> = withContext(Dispatchers.IO) {
+        runCatching {
+            val payload = serialize(diaries, reminders, schedule)
+            val out = context.contentResolver.openOutputStream(uri, "wt")
+                ?: throw IllegalStateException("Could not open the selected file for writing.")
+            out.use { stream ->
+                stream.write(payload.toByteArray(Charsets.UTF_8))
+                stream.flush()
+            }
+            diaries.size to reminders.size
         }
-        diaries.size to reminders.size
     }
 
-    fun readFromUri(
+    suspend fun readFromUri(
         context: Context,
         uri: Uri
-    ): Result<LocalBackupPayload> = runCatching {
-        val input = context.contentResolver.openInputStream(uri)
-            ?: throw IllegalStateException("Could not open the selected backup file.")
-        val raw = input.use { stream ->
-            stream.bufferedReader(Charsets.UTF_8).readText()
+    ): Result<LocalBackupPayload> = withContext(Dispatchers.IO) {
+        runCatching {
+            val input = context.contentResolver.openInputStream(uri)
+                ?: throw IllegalStateException("Could not open the selected backup file.")
+            val raw = input.use { stream ->
+                stream.bufferedReader(Charsets.UTF_8).readText()
+            }
+            parse(raw)
         }
-        parse(raw)
     }
 
     fun serialize(
@@ -121,6 +127,9 @@ object LocalBackupJson {
             throw IllegalArgumentException("The selected backup file is empty.")
         }
         val root = JSONObject(raw)
+        if (!root.has("diaries") && !root.has("reminders")) {
+            throw IllegalArgumentException("This file does not look like a Kerala Calendar backup.")
+        }
         val exportedAt = root.optLong("exportedAtMillis", 0L)
         val rawSchedule = root.optString("schedule", "").takeIf { it.isNotBlank() }
         val schedule = rawSchedule?.let {

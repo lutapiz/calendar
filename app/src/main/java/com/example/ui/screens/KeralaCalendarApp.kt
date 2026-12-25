@@ -1060,7 +1060,7 @@ fun KeralaCalendarApp(
                         reminders = reminders,
                         schedule = localBackupState.schedule
                     ).onSuccess { (diaryCount, reminderCount) ->
-                        cloudBackupPrefs.recordBackup(diaryCount, reminderCount)
+                        cloudBackupPrefs.recordLocalBackup(diaryCount, reminderCount)
                         localBackupState = cloudBackupPrefs.read()
                         cloudStatusMessage = "Saved backup file ($diaryCount diary entries & $reminderCount reminders)"
                         viewModel.showMessage("Backup file saved")

@@ -544,8 +544,8 @@ fun CloudBackupSheet(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = if (localBackupState.lastBackupAtMillis > 0L) {
-                            "Last backup: ${formatBackupTimestamp(localBackupState.lastBackupAtMillis)} (${localBackupState.lastDiaryCount} diary entries • ${localBackupState.lastReminderCount} reminders)"
+                        text = if (localBackupState.lastLocalBackupAtMillis > 0L) {
+                            "Last file backup: ${formatBackupTimestamp(localBackupState.lastLocalBackupAtMillis)} (${localBackupState.lastLocalDiaryCount} diary entries • ${localBackupState.lastLocalReminderCount} reminders)"
                         } else {
                             "Save a backup JSON file directly to your phone or Google Drive anytime—works fully offline."
                         },

@@ -133,7 +133,7 @@ class CloudBackupRepository(private val db: FirebaseFirestore) {
             // 3. Upload reminders (rule-aligned bounds)
             var validReminderCount = 0
             for (reminder in reminders) {
-                if (!VALID_ID_REGEX.matches(reminder.id) || !DATE_ISO_REGEX.matches(reminder.dateIso)) continue
+                if (reminder.id.length !in 1..128 || !VALID_ID_REGEX.matches(reminder.id) || !DATE_ISO_REGEX.matches(reminder.dateIso)) continue
                 val cleanTitle = reminder.title.trim().take(120)
                 if (cleanTitle.isEmpty()) continue
                 val cleanNote = reminder.note.trim().take(500)

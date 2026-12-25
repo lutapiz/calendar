@@ -20,7 +20,10 @@ data class CloudBackupLocalState(
     val lastBackupAtMillis: Long = 0L,
     val lastRestoreAtMillis: Long = 0L,
     val lastDiaryCount: Int = 0,
-    val lastReminderCount: Int = 0
+    val lastReminderCount: Int = 0,
+    val lastLocalBackupAtMillis: Long = 0L,
+    val lastLocalDiaryCount: Int = 0,
+    val lastLocalReminderCount: Int = 0
 ) {
     fun nextScheduledBackupMillis(): Long? {
         val interval = schedule.intervalMillis ?: return null
@@ -36,7 +39,10 @@ class CloudBackupPrefs(context: Context) {
         lastBackupAtMillis = prefs.getLong(KEY_LAST_BACKUP_MS, 0L),
         lastRestoreAtMillis = prefs.getLong(KEY_LAST_RESTORE_MS, 0L),
         lastDiaryCount = prefs.getInt(KEY_LAST_DIARY_COUNT, 0),
-        lastReminderCount = prefs.getInt(KEY_LAST_REMINDER_COUNT, 0)
+        lastReminderCount = prefs.getInt(KEY_LAST_REMINDER_COUNT, 0),
+        lastLocalBackupAtMillis = prefs.getLong(KEY_LAST_LOCAL_BACKUP_MS, 0L),
+        lastLocalDiaryCount = prefs.getInt(KEY_LAST_LOCAL_DIARY_COUNT, 0),
+        lastLocalReminderCount = prefs.getInt(KEY_LAST_LOCAL_REMINDER_COUNT, 0)
     )
 
     fun setSchedule(schedule: BackupSchedule) {
@@ -48,6 +54,14 @@ class CloudBackupPrefs(context: Context) {
             .putLong(KEY_LAST_BACKUP_MS, timestampMillis)
             .putInt(KEY_LAST_DIARY_COUNT, diaryCount)
             .putInt(KEY_LAST_REMINDER_COUNT, reminderCount)
+            .apply()
+    }
+
+    fun recordLocalBackup(diaryCount: Int, reminderCount: Int, timestampMillis: Long = System.currentTimeMillis()) {
+        prefs.edit()
+            .putLong(KEY_LAST_LOCAL_BACKUP_MS, timestampMillis)
+            .putInt(KEY_LAST_LOCAL_DIARY_COUNT, diaryCount)
+            .putInt(KEY_LAST_LOCAL_REMINDER_COUNT, reminderCount)
             .apply()
     }
 
@@ -72,5 +86,8 @@ class CloudBackupPrefs(context: Context) {
         private const val KEY_LAST_RESTORE_MS = "last_restore_ms"
         private const val KEY_LAST_DIARY_COUNT = "last_diary_count"
         private const val KEY_LAST_REMINDER_COUNT = "last_reminder_count"
+        private const val KEY_LAST_LOCAL_BACKUP_MS = "last_local_backup_ms"
+        private const val KEY_LAST_LOCAL_DIARY_COUNT = "last_local_diary_count"
+        private const val KEY_LAST_LOCAL_REMINDER_COUNT = "last_local_reminder_count"
     }
 }
