@@ -102,7 +102,47 @@ jobs:
           fi
 
           keystore_file="${RUNNER_TEMP}/release-signing.jks"
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$keystore_file"
+          python3 - "$keystore_file" <<'PY'
+          import base64, os, re, sys
+
+          out_path = sys.argv[1]
+          raw = os.environ.get("ANDROID_KEYSTORE_BASE64", "")
+          # Strip UTF-8 BOM and common copy-paste headers/footers (e.g., certutil -encode)
+          cleaned = raw.lstrip("\ufeff").strip()
+          if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in ("'", '"'):
+              cleaned = cleaned[1:-1].strip()
+          lines = [
+              ln for ln in cleaned.splitlines()
+              if not ln.strip().startswith("-----")
+          ]
+          b64 = re.sub(r"\s+", "", "".join(lines))
+          if not b64:
+              print("::error::ANDROID_KEYSTORE_BASE64 is empty after trimming whitespace.", file=sys.stderr)
+              sys.exit(1)
+
+          # Support URL-safe Base64 if produced by a different tool
+          b64 = b64.replace("-", "+").replace("_", "/")
+          rem = len(b64) % 4
+          if rem == 1:
+              print(f"::error::ANDROID_KEYSTORE_BASE64 has an invalid length ({len(b64)} chars; may be truncated or not Base64).", file=sys.stderr)
+              sys.exit(1)
+          if rem:
+              b64 += "=" * (4 - rem)
+
+          try:
+              data = base64.b64decode(b64, validate=True)
+          except Exception as exc:
+              bad = sorted(set(re.findall(r"[^A-Za-z0-9+/=]", b64)))
+              print(f"::error::ANDROID_KEYSTORE_BASE64 is not valid Base64 ({exc}; cleaned length={len(b64)}, unexpected char count={len(bad)}). Re-encode your .jks file and update the GitHub Secret.", file=sys.stderr)
+              sys.exit(1)
+
+          if len(data) < 256:
+              print(f"::error::Decoded keystore is suspiciously small ({len(data)} bytes). Make sure ANDROID_KEYSTORE_BASE64 holds the Base64 contents of your .jks file, not its filename or password.", file=sys.stderr)
+              sys.exit(1)
+
+          with open(out_path, "wb") as f:
+              f.write(data)
+          PY
           chmod 600 "$keystore_file"
 
           if [ ! -f "$keystore_file" ] || [ ! -s "$keystore_file" ]; then
