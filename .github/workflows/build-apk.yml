@@ -79,6 +79,9 @@ jobs:
 
       - name: Prepare debug keystore
         id: keystore
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+          DEBUG_KEYSTORE_SHA256: ${{ secrets.DEBUG_KEYSTORE_SHA256 }}
         run: |
           set -euo pipefail
           if [ ! -x "${JAVA_HOME}/bin/keytool" ]; then
@@ -86,17 +89,70 @@ jobs:
             exit 1
           fi
 
+          decode_b64_keystore() {
+            local source_mode="$1"
+            local out_path="$2"
+            python3 - "$source_mode" "$out_path" <<'PY'
+          import base64, os, re, sys
+
+          mode, out_path = sys.argv[1], sys.argv[2]
+          if mode == "env":
+              raw = os.environ.get("DEBUG_KEYSTORE_B64", "")
+              label = "DEBUG_KEYSTORE_B64 secret"
+          else:
+              with open(mode, "r", encoding="utf-8", errors="replace") as f:
+                  raw = f.read()
+              label = mode
+
+          cleaned = raw.lstrip("\ufeff").strip()
+          if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in ("'", '"'):
+              cleaned = cleaned[1:-1].strip()
+          lines = [ln for ln in cleaned.splitlines() if not ln.strip().startswith("-----")]
+          b64 = re.sub(r"\s+", "", "".join(lines))
+          if not b64:
+              print(f"::error::{label} is empty after trimming whitespace.", file=sys.stderr)
+              sys.exit(1)
+
+          b64 = b64.replace("-", "+").replace("_", "/")
+          rem = len(b64) % 4
+          if rem == 1:
+              print(f"::error::{label} has invalid Base64 length ({len(b64)}).", file=sys.stderr)
+              sys.exit(1)
+          if rem:
+              b64 += "=" * (4 - rem)
+
+          try:
+              data = base64.b64decode(b64, validate=True)
+          except Exception as exc:
+              print(f"::error::{label} is not valid Base64 ({exc}).", file=sys.stderr)
+              sys.exit(1)
+
+          if len(data) < 256:
+              print(f"::error::{label} decoded to only {len(data)} bytes; expected a keystore file.", file=sys.stderr)
+              sys.exit(1)
+
+          with open(out_path, "wb") as f:
+              f.write(data)
+          PY
+            chmod 600 "$out_path"
+          }
+
           KEY_SOURCE=""
           CREATED_TEMP="false"
 
           if [ -f "./debug.keystore" ] && [ -s "./debug.keystore" ]; then
             KEY_SOURCE="existing ./debug.keystore"
+          elif [ -n "${DEBUG_KEYSTORE_B64:-}" ]; then
+            KEY_SOURCE="GitHub secret DEBUG_KEYSTORE_B64"
+            decode_b64_keystore "env" "./debug.keystore"
+            CREATED_TEMP="true"
           elif [ -f "./debug.keystore.base64" ] && [ -s "./debug.keystore.base64" ]; then
             KEY_SOURCE="repository debug.keystore.base64"
-            tr -d '\r\n ' < ./debug.keystore.base64 | base64 --decode > ./debug.keystore
+            decode_b64_keystore "./debug.keystore.base64" "./debug.keystore"
             CREATED_TEMP="true"
           else
-            KEY_SOURCE="generated default debug.keystore"
+            KEY_SOURCE="generated ephemeral debug.keystore (set DEBUG_KEYSTORE_B64 for persistent in-place updates)"
+            echo "::warning::No persistent debug keystore found (DEBUG_KEYSTORE_B64 secret or ./debug.keystore.base64). Generating an ephemeral debug keystore — future builds will have a different signature and require uninstalling before updating."
             "${JAVA_HOME}/bin/keytool" -genkeypair -noprompt \
               -keystore ./debug.keystore \
               -storepass android \
@@ -114,9 +170,32 @@ jobs:
             exit 1
           fi
 
+          cert_info="$("${JAVA_HOME}/bin/keytool" -list -v -keystore ./debug.keystore -storepass android -alias androiddebugkey)"
+          CERT_SHA256="$(printf '%s\n' "$cert_info" | sed -nE 's/^[[:space:]]*SHA256:[[:space:]]*([0-9A-Fa-f:]+).*/\1/p' | head -n 1 | tr '[:lower:]' '[:upper:]')"
+          CERT_SHA1="$(printf '%s\n' "$cert_info" | sed -nE 's/^[[:space:]]*SHA1:[[:space:]]*([0-9A-Fa-f:]+).*/\1/p' | head -n 1 | tr '[:lower:]' '[:upper:]')"
+
+          if [ -z "$CERT_SHA256" ]; then
+            echo "::error::Could not extract SHA-256 certificate fingerprint from ./debug.keystore."
+            exit 1
+          fi
+
+          if [ -n "${DEBUG_KEYSTORE_SHA256:-}" ]; then
+            expected_norm="$(printf '%s' "$DEBUG_KEYSTORE_SHA256" | tr -d '[:space:]:' | tr '[:lower:]' '[:upper:]')"
+            actual_norm="$(printf '%s' "$CERT_SHA256" | tr -d '[:space:]:' | tr '[:lower:]' '[:upper:]')"
+            if [ "$expected_norm" != "$actual_norm" ]; then
+              echo "::error::Signing certificate SHA-256 mismatch! Expected ${DEBUG_KEYSTORE_SHA256}, got ${CERT_SHA256} from ${KEY_SOURCE}."
+              exit 1
+            fi
+            echo "Verified signing certificate matches DEBUG_KEYSTORE_SHA256."
+          fi
+
           echo "created_temp=${CREATED_TEMP}" >> "$GITHUB_OUTPUT"
           echo "keystore_source=${KEY_SOURCE}" >> "$GITHUB_OUTPUT"
+          echo "cert_sha256=${CERT_SHA256}" >> "$GITHUB_OUTPUT"
+          echo "cert_sha1=${CERT_SHA1}" >> "$GITHUB_OUTPUT"
           echo "Ready using ${KEY_SOURCE}."
+          echo "Signing cert SHA-256: ${CERT_SHA256}"
+          echo "Signing cert SHA-1:   ${CERT_SHA1}"
 
       - name: Restore Firebase configuration
         id: firebase
@@ -126,25 +205,57 @@ jobs:
         run: |
           set -euo pipefail
           TARGET_FILE="app/google-services.json"
+          EXPECTED_PKG="com.aistudio.keralacalendar.mrbkdl"
 
-          is_valid_firebase_json() {
+          validate_firebase_json() {
             local candidate="$1"
-            [ -f "$candidate" ] && [ -s "$candidate" ] || return 1
-            if command -v jq >/dev/null 2>&1; then
-              jq -e '.project_info.project_id and .client[0]' "$candidate" >/dev/null 2>&1
-            else
-              python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['project_info']['project_id'] and d['client'][0]" "$candidate" >/dev/null 2>&1
-            fi
+            python3 - "$candidate" "$EXPECTED_PKG" <<'PY'
+          import json, os, sys
+
+          path, expected_pkg = sys.argv[1], sys.argv[2]
+          if not os.path.isfile(path) or os.path.getsize(path) == 0:
+              print("file is missing or empty")
+              sys.exit(1)
+          with open(path, "r", encoding="utf-8-sig", errors="replace") as f:
+              raw = f.read().strip()
+          if not raw:
+              print("content is empty")
+              sys.exit(1)
+          if not raw.startswith("{"):
+              if raw.endswith(".json") and "\n" not in raw:
+                  print("looks like a file path/name instead of the JSON file contents")
+              else:
+                  print("does not start with '{' (expected raw JSON object)")
+              sys.exit(1)
+          try:
+              data = json.loads(raw)
+          except Exception as exc:
+              print(f"invalid JSON ({exc})")
+              sys.exit(1)
+          project_id = (data.get("project_info") or {}).get("project_id")
+          clients = data.get("client") or []
+          if not project_id or not isinstance(clients, list) or not clients:
+              print("missing required project_info.project_id or client[0] fields")
+              sys.exit(1)
+          pkg_names = [
+              ((c.get("client_info") or {}).get("android_client_info") or {}).get("package_name")
+              for c in clients
+          ]
+          if expected_pkg not in pkg_names:
+              print(f"no client matches package_name '{expected_pkg}' (found: {pkg_names})")
+              sys.exit(1)
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+          PY
           }
 
-          if is_valid_firebase_json "$TARGET_FILE"; then
-            echo "firebase_status=enabled (repository file)" >> "$GITHUB_OUTPUT"
-            echo "Verified existing ${TARGET_FILE} is valid JSON."
-            exit 0
-          fi
-
           if [ -e "$TARGET_FILE" ]; then
-            echo "::warning::Existing ${TARGET_FILE} is empty or invalid JSON; checking GitHub secrets or falling back to offline-only mode."
+            if reason="$(validate_firebase_json "$TARGET_FILE")"; then
+              echo "firebase_status=enabled (repository file)" >> "$GITHUB_OUTPUT"
+              echo "Verified existing ${TARGET_FILE} is valid Firebase JSON for ${EXPECTED_PKG}."
+              exit 0
+            fi
+            echo "::warning::Existing ${TARGET_FILE} invalid (${reason}); checking GitHub secrets or falling back to offline-only mode."
             rm -f "$TARGET_FILE"
           fi
 
@@ -152,24 +263,35 @@ jobs:
           trap 'rm -f "$tmp_file"' EXIT
 
           if [ -n "${GOOGLE_SERVICES_JSON_B64:-}" ]; then
-            if printf '%s' "$GOOGLE_SERVICES_JSON_B64" | tr -d '\r\n ' | base64 --decode > "$tmp_file" 2>/dev/null && is_valid_firebase_json "$tmp_file"; then
-              mv "$tmp_file" "$TARGET_FILE"
-              echo "firebase_status=enabled (GOOGLE_SERVICES_JSON_B64)" >> "$GITHUB_OUTPUT"
-              echo "Restored and verified ${TARGET_FILE} from GOOGLE_SERVICES_JSON_B64 secret."
-              exit 0
+            if printf '%s' "$GOOGLE_SERVICES_JSON_B64" | tr -d '\r\n ' | base64 --decode > "$tmp_file" 2>/dev/null; then
+              if reason="$(validate_firebase_json "$tmp_file")"; then
+                mv "$tmp_file" "$TARGET_FILE"
+                echo "firebase_status=enabled (GOOGLE_SERVICES_JSON_B64)" >> "$GITHUB_OUTPUT"
+                echo "Restored and verified ${TARGET_FILE} from GOOGLE_SERVICES_JSON_B64 secret."
+                exit 0
+              fi
+              echo "::warning::GOOGLE_SERVICES_JSON_B64 decoded, but is invalid (${reason}). Ignoring it."
+            else
+              echo "::warning::GOOGLE_SERVICES_JSON_B64 secret is not valid Base64. Ignoring it."
             fi
-            echo "::warning::GOOGLE_SERVICES_JSON_B64 secret is not valid Base64-encoded Firebase JSON. Ignoring it."
           fi
 
           if [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON" > "$tmp_file"
-            if is_valid_firebase_json "$tmp_file"; then
+            python3 - "$tmp_file" <<'PY'
+          import os, sys
+          raw = os.environ.get("GOOGLE_SERVICES_JSON", "").lstrip("\ufeff").strip()
+          if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in ("'", '"') and "{" in raw:
+              raw = raw[1:-1].strip()
+          with open(sys.argv[1], "w", encoding="utf-8") as f:
+              f.write(raw)
+          PY
+            if reason="$(validate_firebase_json "$tmp_file")"; then
               mv "$tmp_file" "$TARGET_FILE"
               echo "firebase_status=enabled (GOOGLE_SERVICES_JSON)" >> "$GITHUB_OUTPUT"
               echo "Restored and verified ${TARGET_FILE} from GOOGLE_SERVICES_JSON secret."
               exit 0
             fi
-            echo "::warning::GOOGLE_SERVICES_JSON secret is not valid Firebase JSON (paste the full file contents, not the file path). Ignoring it."
+            echo "::warning::GOOGLE_SERVICES_JSON secret invalid: ${reason}. Paste the full JSON file contents into GitHub Settings > Secrets > Actions > GOOGLE_SERVICES_JSON (or use GOOGLE_SERVICES_JSON_B64)."
           fi
 
           echo "firebase_status=offline-only" >> "$GITHUB_OUTPUT"
@@ -233,7 +355,7 @@ jobs:
             exit 1
           fi
 
-          asset_name="Kerala_calendar (${VERSION_NAME}).apk"
+          asset_name="Kerala-Calendar-${VERSION_NAME}.apk"
           release_dir="$(mktemp -d "${RUNNER_TEMP}/release-asset-XXXXXX")"
           asset_path="${release_dir}/${asset_name}"
 
@@ -257,8 +379,12 @@ jobs:
           ASSET_NAME: ${{ steps.prepare_asset.outputs.asset_name }}
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
           APP_VERSION_CODE: ${{ steps.version.outputs.app_version_code }}
+          KEYSTORE_SOURCE: ${{ steps.keystore.outputs.keystore_source }}
+          CERT_SHA256: ${{ steps.keystore.outputs.cert_sha256 }}
+          CERT_SHA1: ${{ steps.keystore.outputs.cert_sha1 }}
+          FIREBASE_STATUS: ${{ steps.firebase.outputs.firebase_status }}
           RELEASE_TAG: debug-apk-build-${{ github.run_number }}-${{ github.run_attempt }}
-          RELEASE_TITLE: Kerala_calendar v${{ steps.version.outputs.version_name }} (Build #${{ github.run_number }})
+          RELEASE_TITLE: "Kerala Calendar v${{ steps.version.outputs.version_name }} (Build #${{ github.run_number }})"
         run: |
           set -euo pipefail
 
@@ -275,21 +401,24 @@ jobs:
 
           notes_file="$(mktemp "${RUNNER_TEMP}/release-notes-XXXXXX.md")"
           cat <<EOF > "$notes_file"
-          This APK is built automatically via GitHub Actions using the automatic debug keystore setup.
+          Automated Android debug APK built via GitHub Actions.
 
           - **App Version:** \`${VERSION_NAME}\` (versionCode \`${APP_VERSION_CODE}\`)
-          - **GitHub Actions Run Number:** ${GITHUB_RUN_NUMBER}
-          - **GitHub Actions Run Attempt:** ${GITHUB_RUN_ATTEMPT}
+          - **GitHub Actions Run:** #${GITHUB_RUN_NUMBER} (attempt ${GITHUB_RUN_ATTEMPT})
           - **Source Commit SHA:** \`${GITHUB_SHA}\`
           - **Asset:** \`${ASSET_NAME}\`
+          - **Signing Key Source:** ${KEYSTORE_SOURCE}
+          - **Signing Cert SHA-256:** \`${CERT_SHA256}\`
+          - **Signing Cert SHA-1:** \`${CERT_SHA1}\`
+          - **Firebase Cloud Backup:** ${FIREBASE_STATUS}
 
           ### About / What's New
-          - **Prior baseline (up to previous GitHub update):** Offline Kerala calendar data covering 2019–2027 with Kollavarsham (M.E.), Saka, and Hijri metadata, public/bank holidays, moon phases (pournami/amavasi), and festival/notable observances.
+          - **Prior baseline:** Offline Kerala calendar data covering 2019–2027 with Kollavarsham (M.E.), Saka, and Hijri metadata, public/bank holidays, moon phases (pournami/amavasi), and festival/notable observances.
           - **v1.1.5:** Automated APK builds and GitHub Releases via GitHub Actions.
-          - **v1.1.6:** GitHub sync release preparing \`Kerala_calendar (1.1.6).apk\`.
+          - **v1.1.6:** GitHub sync release.
           - **v1.1.7:** Safe offline startup without Firebase config, Android 16 compatibility, always-visible Backup Interval selector (Off / Manual only / Daily / Weekly / Monthly), working offline On-Device / Drive JSON backup & restore, separate local/cloud backup timestamps, and updated Firestore rules for Monthly schedule.
-          - **v1.1.8:** Persistent workspace signing key with strict SHA-256 verification so every update installs in place without uninstalling and matches \`app/google-services.json\`.
-          - **v${VERSION_NAME} (this build):** Version bump and GitHub sync release preparing \`${ASSET_NAME}\` with the same application ID and automatic debug keystore setup (no GitHub signing secrets required).
+          - **v1.1.8:** Persistent signing verification so updates install in place without uninstalling.
+          - **v${VERSION_NAME} (this build):** Persistent \`DEBUG_KEYSTORE_B64\` signing support, URL-safe APK asset naming, fixed release title formatting, improved Firebase JSON validation diagnostics, and updated local fallback \`versionCode\`.
           EOF
 
           gh release create "$RELEASE_TAG" "$ASSET_PATH" \
@@ -315,9 +444,11 @@ jobs:
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
           APP_VERSION_CODE: ${{ steps.version.outputs.app_version_code }}
           KEYSTORE_SOURCE: ${{ steps.keystore.outputs.keystore_source }}
+          CERT_SHA256: ${{ steps.keystore.outputs.cert_sha256 }}
+          CERT_SHA1: ${{ steps.keystore.outputs.cert_sha1 }}
           FIREBASE_STATUS: ${{ steps.firebase.outputs.firebase_status }}
           RELEASE_TAG: debug-apk-build-${{ github.run_number }}-${{ github.run_attempt }}
-          RELEASE_TITLE: Kerala_calendar v${{ steps.version.outputs.version_name }} (Build #${{ github.run_number }})
+          RELEASE_TITLE: "Kerala Calendar v${{ steps.version.outputs.version_name }} (Build #${{ github.run_number }})"
         run: |
           set -euo pipefail
 
@@ -337,7 +468,7 @@ jobs:
             release_url="$(printf '%s' "$release_json" | jq -r '.url // empty')"
             fetched_tag="$(printf '%s' "$release_json" | jq -r '.tagName // empty')"
             fetched_title="$(printf '%s' "$release_json" | jq -r '.name // empty')"
-            asset_verified="$(printf '%s' "$release_json" | jq -r --arg name "$ASSET_NAME" '[.assets[]?.name | select(. == $name or (gsub(" "; ".") == ($name | gsub(" "; "."))))] | first // empty')"
+            asset_verified="$(printf '%s' "$release_json" | jq -r --arg name "$ASSET_NAME" '[.assets[]?.name | select(. == $name)] | first // empty')"
 
             if [ -z "$release_url" ] || [ -z "$asset_verified" ]; then
               echo "::warning::Release publishing reported success, but release verification could not confirm both URL and asset '${ASSET_NAME}'."
@@ -361,6 +492,8 @@ jobs:
               echo "- **Release Tag:** \`${fetched_tag}\`"
               echo "- **Version:** \`${VERSION_NAME}\` (versionCode \`${APP_VERSION_CODE}\`)"
               echo "- **Signing Key Source:** ${KEYSTORE_SOURCE}"
+              echo "- **Signing Cert SHA-256:** \`${CERT_SHA256}\`"
+              echo "- **Signing Cert SHA-1:** \`${CERT_SHA1}\`"
               echo "- **Firebase Cloud Backup:** ${FIREBASE_STATUS}"
               echo "- **APK Asset Filename:** \`${asset_verified}\`"
               echo "- **Release Page:** [Download from GitHub Releases](${release_url})"
