@@ -455,7 +455,8 @@ jobs:
           - **v1.1.6:** GitHub sync release.
           - **v1.1.7:** Safe offline startup without Firebase config, Android 16 compatibility, always-visible Backup Interval selector (Off / Manual only / Daily / Weekly / Monthly), working offline On-Device / Drive JSON backup & restore, separate local/cloud backup timestamps, and updated Firestore rules for Monthly schedule.
           - **v1.1.8:** Persistent signing verification so updates install in place without uninstalling.
-          - **v${VERSION_NAME} (this build):** Persistent \`DEBUG_KEYSTORE_B64\` signing support, URL-safe APK asset naming, fixed release title formatting, improved Firebase JSON validation diagnostics, and updated local fallback \`versionCode\`.
+          - **v1.1.9:** Persistent \`DEBUG_KEYSTORE_B64\` signing support (with automatic fallback), URL-safe APK asset naming, fixed release title formatting, improved Firebase JSON & OAuth SHA-1 diagnostics, and updated local fallback \`versionCode\`.
+          - **v${VERSION_NAME} (this build):** Version bump and GitHub sync release preparing \`${ASSET_NAME}\` with enhanced Google Sign-In error/SHA-1 diagnostics, automatic Firebase offline fallback, and updated README instructions.
           EOF
 
           gh release create "$RELEASE_TAG" "$ASSET_PATH" \
