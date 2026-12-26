@@ -966,16 +966,23 @@ fun KeralaCalendarApp(
             statusMessage = cloudStatusMessage,
             onDismiss = { showCloudBackupSheet = false },
             onSignedIn = {
-                currentUser = firebaseAuth?.currentUser
+                val user = firebaseAuth?.currentUser
+                currentUser = user
                 val state = cloudBackupPrefs.read()
                 localBackupState = state
                 CloudBackupScheduler.applySchedule(context, state.schedule)
-                cloudStatusMessage = "Signed in with Google"
+                val label = user?.email?.takeIf { it.isNotBlank() } ?: "Google"
+                cloudStatusMessage = "Signed in as $label"
+                viewModel.showMessage("Signed in as $label")
                 val repo = cloudBackupRepo ?: return@CloudBackupSheet
                 coroutineScope.launch {
-                    repo.fetchBackupInfo().onSuccess { info ->
-                        cloudBackupInfo = info
-                    }
+                    repo.fetchBackupInfo()
+                        .onSuccess { info ->
+                            cloudBackupInfo = info
+                        }
+                        .onFailure { err ->
+                            cloudStatusMessage = "Signed in as $label, but cloud check failed: ${err.localizedMessage ?: "check Firestore setup"}"
+                        }
                 }
             },
             onSignedOut = {

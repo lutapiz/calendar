@@ -64,6 +64,7 @@ import com.example.cloud.BackupSchedule
 import com.example.cloud.CloudBackupInfo
 import com.example.cloud.CloudBackupLocalState
 import com.example.cloud.LocalBackupJson
+import com.example.cloud.findActivity
 import com.example.cloud.onGoogleSignInClicked
 import com.example.cloud.signOutGoogleAccount
 import com.example.security.AppLockSession
@@ -94,7 +95,9 @@ fun CloudBackupSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val credentialManager = remember(context) { CredentialManager.create(context) }
+    val credentialManager = remember(context) {
+        CredentialManager.create(context.findActivity() ?: context)
+    }
     val almanac = AlmanacTheme.colors
 
     var isSigningIn by remember { mutableStateOf(false) }
@@ -216,12 +219,19 @@ fun CloudBackupSheet(
                                 textAlign = TextAlign.Center
                             )
                         } else if (authError != null) {
-                            Text(
-                                text = authError.orEmpty(),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                                textAlign = TextAlign.Center
-                            )
+                            Surface(
+                                color = MaterialTheme.colorScheme.errorContainer,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = authError.orEmpty(),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    textAlign = TextAlign.Start,
+                                    modifier = Modifier.padding(10.dp)
+                                )
+                            }
                         }
 
                         Spacer(modifier = Modifier.height(2.dp))
@@ -235,6 +245,7 @@ fun CloudBackupSheet(
                                     credentialManager = credentialManager,
                                     onAuthSuccess = {
                                         isSigningIn = false
+                                        authError = null
                                         onSignedIn()
                                     },
                                     onAuthError = { msg ->
@@ -242,8 +253,11 @@ fun CloudBackupSheet(
                                         authError = msg
                                     },
                                     scope = scope,
-                                    onAuthCancelled = {
+                                    onAuthCancelled = { hint ->
                                         isSigningIn = false
+                                        if (!hint.isNullOrBlank()) {
+                                            authError = hint
+                                        }
                                     }
                                 )
                             },

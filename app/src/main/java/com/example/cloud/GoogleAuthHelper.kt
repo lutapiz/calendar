@@ -3,6 +3,8 @@ package com.example.cloud
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.pm.PackageManager
+import android.os.Build
 import android.util.Log
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
@@ -17,8 +19,10 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Co
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.auth
+import java.security.MessageDigest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -124,6 +128,49 @@ fun attemptAutoSignIn(
 }
 
 /**
+ * Returns the installed APK's signing certificate SHA-1 (colon-separated uppercase hex)
+ * for actionable diagnostics when Google Sign-In rejects the app signature.
+ */
+@Suppress("DEPRECATION")
+private fun getAppSigningSha1(context: Context): String? = try {
+    val pm = context.packageManager
+    val sigBytes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val info = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+        val signingInfo = info.signingInfo
+        when {
+            signingInfo == null -> null
+            signingInfo.hasMultipleSigners() -> signingInfo.apkContentsSigners.firstOrNull()?.toByteArray()
+            else -> signingInfo.signingCertificateHistory.firstOrNull()?.toByteArray()
+        }
+    } else {
+        pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES)
+            .signatures?.firstOrNull()?.toByteArray()
+    }
+    sigBytes?.let { bytes ->
+        MessageDigest.getInstance("SHA-1").digest(bytes)
+            .joinToString(":") { "%02X".format(it) }
+    }
+} catch (_: Exception) {
+    null
+}
+
+private fun formatFirebaseAuthError(e: Exception): String {
+    if (e is FirebaseAuthException) {
+        return when (e.errorCode) {
+            "ERROR_OPERATION_NOT_ALLOWED" ->
+                "Google Sign-In is disabled in Firebase Console. Enable Authentication → Sign-in method → Google."
+            "ERROR_INVALID_CREDENTIAL" ->
+                "Google sign-in credential was rejected by Firebase (${e.localizedMessage ?: e.errorCode})."
+            "ERROR_NETWORK_REQUEST_FAILED" ->
+                "Network error while signing in with Google. Check your internet connection."
+            else ->
+                "Firebase sign-in failed (${e.errorCode}): ${e.localizedMessage ?: "Please try again."}"
+        }
+    }
+    return e.localizedMessage ?: "Google Sign-In failed. Please try again."
+}
+
+/**
  * Interactive Google Sign-In using GetSignInWithGoogleOption (one option per request).
  */
 fun onGoogleSignInClicked(
@@ -132,7 +179,7 @@ fun onGoogleSignInClicked(
     onAuthSuccess: () -> Unit,
     onAuthError: (String) -> Unit,
     scope: CoroutineScope,
-    onAuthCancelled: () -> Unit = {}
+    onAuthCancelled: (String?) -> Unit = {}
 ) {
     val auth = getFirebaseAuthOrNull(context) ?: run {
         onAuthError("Google Sign-In is not configured in this build. Your calendar works offline.")
@@ -157,19 +204,38 @@ fun onGoogleSignInClicked(
             val cred = credentialManager.getCredential(activity, request).credential
             if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                 val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
+                Log.i("Auth", "Received Google ID token; exchanging with Firebase Auth.")
                 auth.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
+                Log.i("Auth", "Firebase Google Sign-In succeeded for uid=${auth.currentUser?.uid}")
                 onAuthSuccess()
             } else {
-                onAuthError("Unexpected credential type received.")
+                onAuthError("Unexpected credential type received: ${cred.type}")
             }
         } catch (e: GetCredentialCancellationException) {
-            Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
-            onAuthCancelled()
+            // Note: Google Play Services also throws GetCredentialCancellationException when an
+            // account is selected but OAuth SHA-1 / Web Client ID / Consent Screen setup fails.
+            val rawMsg = e.message.orEmpty()
+            Log.w("Auth", "Google Sign-In cancelled or rejected by Play Services: $rawMsg", e)
+            val sha1Hint = getAppSigningSha1(activity)?.let { "\nApp SHA-1: $it" }.orEmpty()
+            val looksLikeConfigError = listOf("28444", "developer", "reauth", "10:", "16:")
+                .any { rawMsg.contains(it, ignoreCase = true) }
+            if (looksLikeConfigError) {
+                onAuthError(
+                    "Google Sign-In rejected this app's configuration ($rawMsg). " +
+                        "Verify SHA-1 and Google Sign-In are enabled in Firebase Console.$sha1Hint"
+                )
+            } else {
+                onAuthCancelled(
+                    "Sign-in didn't complete. If you already selected an account, verify this app's " +
+                        "SHA-1 fingerprint is added in Firebase Console → Project Settings and Google " +
+                        "Sign-In is enabled.$sha1Hint"
+                )
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e("Auth", "Google Sign-In failed", e)
-            onAuthError(e.localizedMessage ?: "Google Sign-In failed. Please try again.")
+            onAuthError(formatFirebaseAuthError(e))
         }
     }
 }

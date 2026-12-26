@@ -202,6 +202,7 @@ jobs:
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
           GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+          CERT_SHA1: ${{ steps.keystore.outputs.cert_sha1 }}
         run: |
           set -euo pipefail
           TARGET_FILE="app/google-services.json"
@@ -249,8 +250,42 @@ jobs:
           PY
           }
 
+          check_oauth_sha1() {
+            python3 - "$TARGET_FILE" "$EXPECTED_PKG" "${CERT_SHA1:-}" <<'PY'
+          import json, re, sys
+
+          path, expected_pkg, cert_sha1 = sys.argv[1], sys.argv[2], sys.argv[3]
+          expected_hash = re.sub(r"[^0-9a-fA-F]", "", cert_sha1).lower()
+          with open(path, "r", encoding="utf-8") as f:
+              data = json.load(f)
+          client = next(
+              c for c in data.get("client", [])
+              if ((c.get("client_info") or {}).get("android_client_info") or {}).get("package_name") == expected_pkg
+          )
+          oauth_clients = client.get("oauth_client") or []
+          has_web = any(o.get("client_type") == 3 for o in oauth_clients)
+          android_hashes = sorted({
+              re.sub(r"[^0-9a-fA-F]", "", (o.get("android_info") or {}).get("certificate_hash", "")).lower()
+              for o in oauth_clients
+              if o.get("client_type") == 1 and (o.get("android_info") or {}).get("certificate_hash")
+          })
+          if not has_web:
+              print("::warning::google-services.json is missing a Web OAuth client (client_type 3). Enable Google Sign-In in Firebase Authentication and re-download google-services.json.")
+          else:
+              print("Verified Web OAuth client (client_type 3) is present.")
+          if not android_hashes:
+              print(f"::warning::google-services.json has NO Android OAuth SHA-1 fingerprints registered for {expected_pkg}. Add SHA-1 {cert_sha1} in Firebase Console → Project Settings and re-download google-services.json, or Google Sign-In will silently fail after account selection.")
+          elif expected_hash and expected_hash not in android_hashes:
+              fmt = [":".join(h[i:i+2].upper() for i in range(0, len(h), 2)) for h in android_hashes]
+              print(f"::warning::APK signing SHA-1 ({cert_sha1}) is NOT in google-services.json! Registered SHA-1(s): {fmt}. Add SHA-1 {cert_sha1} (and SHA-256) in Firebase Console → Project Settings and update GOOGLE_SERVICES_JSON, or Google Sign-In will fail after selecting an account.")
+          else:
+              print(f"Verified APK signing SHA-1 ({cert_sha1}) matches google-services.json.")
+          PY
+          }
+
           if [ -e "$TARGET_FILE" ]; then
             if reason="$(validate_firebase_json "$TARGET_FILE")"; then
+              check_oauth_sha1
               echo "firebase_status=enabled (repository file)" >> "$GITHUB_OUTPUT"
               echo "Verified existing ${TARGET_FILE} is valid Firebase JSON for ${EXPECTED_PKG}."
               exit 0
@@ -266,6 +301,7 @@ jobs:
             if printf '%s' "$GOOGLE_SERVICES_JSON_B64" | tr -d '\r\n ' | base64 --decode > "$tmp_file" 2>/dev/null; then
               if reason="$(validate_firebase_json "$tmp_file")"; then
                 mv "$tmp_file" "$TARGET_FILE"
+                check_oauth_sha1
                 echo "firebase_status=enabled (GOOGLE_SERVICES_JSON_B64)" >> "$GITHUB_OUTPUT"
                 echo "Restored and verified ${TARGET_FILE} from GOOGLE_SERVICES_JSON_B64 secret."
                 exit 0
@@ -287,6 +323,7 @@ jobs:
           PY
             if reason="$(validate_firebase_json "$tmp_file")"; then
               mv "$tmp_file" "$TARGET_FILE"
+              check_oauth_sha1
               echo "firebase_status=enabled (GOOGLE_SERVICES_JSON)" >> "$GITHUB_OUTPUT"
               echo "Restored and verified ${TARGET_FILE} from GOOGLE_SERVICES_JSON secret."
               exit 0
