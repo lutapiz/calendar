@@ -63,6 +63,12 @@ import com.example.data.KeralaCalendarRepository
 import com.example.ui.components.MarkingsLegendCard
 import com.example.ui.components.calendarSwipeNavigation
 import com.example.ui.theme.AlmanacTheme
+import com.example.ui.theme.FestivalArtworkImage
+import com.example.ui.theme.MonthlyFestivalArtwork
+import com.example.ui.theme.YearFestivalTheme
+import com.example.ui.theme.getCombinedYearFestivalHighlights
+import com.example.ui.theme.getMonthlyFestivalArtwork
+import com.example.ui.theme.getYearFestivalTheme
 import java.util.Locale
 import kotlinx.coroutines.launch
 
@@ -102,29 +108,40 @@ fun YearViewScreen(
             ),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Kerala Native Heritage Hero Banner for Year Wise View
-        val heroBannerRes = if (visibleYear % 2 == 0) {
-            R.drawable.img_kerala_onam_festival_1797928200276
-        } else {
-            R.drawable.img_kerala_backwaters_1797928195757
+        // Dynamic All-Festivals-Combined Hero Portrait & Theme (changes automatically every year)
+        val yearTheme = remember(visibleYear) { getYearFestivalTheme(visibleYear) }
+        val combinedHighlights = remember(visibleYear, calendarRepository) {
+            getCombinedYearFestivalHighlights(visibleYear, calendarRepository)
+        }
+        val monthlyArtworks = remember(visibleYear, yearHolidays) {
+            val holidaysByMonth = yearHolidays.groupBy { it.date.month }
+            (1..12).associateWith { m ->
+                getMonthlyFestivalArtwork(
+                    year = visibleYear,
+                    month = m,
+                    monthDays = holidaysByMonth[m].orEmpty()
+                )
+            }
         }
         val kollamSpan = remember(visibleYear, calendarRepository) {
             calendarRepository.getYearKollavarshamSpan(visibleYear)
         }
         Card(
             shape = RoundedCornerShape(22.dp),
-            border = BorderStroke(1.dp, almanac.kasavuGold.copy(alpha = 0.45f)),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-            modifier = Modifier.fillMaxWidth()
+            border = BorderStroke(1.5.dp, yearTheme.borderColor.copy(alpha = 0.75f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("year_combined_portrait_card")
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(152.dp)
+                    .height(204.dp)
             ) {
-                Image(
-                    painter = painterResource(id = heroBannerRes),
-                    contentDescription = "Kerala heritage illustration for $visibleYear",
+                FestivalArtworkImage(
+                    resId = yearTheme.imageRes,
+                    contentDescription = "Combined Kerala festivals portrait for $visibleYear — ${yearTheme.themeNameEn}",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.matchParentSize()
                 )
@@ -134,12 +151,29 @@ fun YearViewScreen(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
+                                    yearTheme.scrimTopColor,
                                     Color.Transparent,
-                                    Color(0xE006301F)
+                                    yearTheme.scrimBottomColor
                                 )
                             )
                         )
                 )
+                Surface(
+                    color = yearTheme.badgeContainerColor,
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, yearTheme.accentColor.copy(alpha = 0.55f)),
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(12.dp)
+                ) {
+                    Text(
+                        text = "$visibleYear  •  ${yearTheme.themeNameEn}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = yearTheme.badgeTextColor,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                    )
+                }
                 Row(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
@@ -159,15 +193,15 @@ fun YearViewScreen(
                         Text(
                             text = "കേരള കലണ്ടർ $visibleYear",
                             style = MaterialTheme.typography.titleLarge,
-                            color = Color(0xFFF6D984),
+                            color = yearTheme.accentColor,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "കൊല്ലവർഷം $kollamSpan  •  Year Wise Almanac",
+                            text = "കൊല്ലവർഷം $kollamSpan  •  ${yearTheme.themeNameMl}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = Color.White.copy(alpha = 0.92f),
+                            color = Color.White.copy(alpha = 0.94f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -176,9 +210,46 @@ fun YearViewScreen(
             }
         }
 
-        // Year Selector Header with centered active year carousel
-        val years = remember {
-            (KeralaCalendarRepository.MIN_YEAR..KeralaCalendarRepository.MAX_YEAR).toList()
+        // Combined Year Festivals quick-jump strip (tap any festival to open its month)
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            itemsIndexed(combinedHighlights, key = { idx, item -> "${visibleYear}_${idx}_${item.label}" }) { _, item ->
+                Surface(
+                    color = yearTheme.cardTintColor,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, yearTheme.borderColor.copy(alpha = 0.45f)),
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onSelectMonth(visibleYear, item.month) }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = item.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = CalendarDate.MONTH_SHORT[item.month - 1],
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+
+        // Year Selector Header with centered active year carousel (auto-includes any future year)
+        val years = remember(visibleYear) {
+            (minOf(KeralaCalendarRepository.MIN_YEAR, visibleYear)..maxOf(KeralaCalendarRepository.MAX_YEAR, visibleYear)).toList()
         }
         val selectedYearIndex = remember(visibleYear, years) {
             years.indexOf(visibleYear).coerceAtLeast(0)
@@ -229,8 +300,8 @@ fun YearViewScreen(
                             else MaterialTheme.colorScheme.surfaceContainerLowest,
                             shape = RoundedCornerShape(14.dp),
                             border = BorderStroke(
-                                width = if (active) 1.5.dp else 1.dp,
-                                color = if (active) almanac.kasavuGold
+                                width = if (active) 2.dp else 1.dp,
+                                color = if (active) yearTheme.borderColor
                                 else MaterialTheme.colorScheme.outlineVariant
                             ),
                             shadowElevation = if (active) 2.dp else 0.dp,
@@ -328,6 +399,8 @@ fun YearViewScreen(
                         year = visibleYear,
                         month = month,
                         today = today,
+                        artwork = monthlyArtworks[month] ?: getMonthlyFestivalArtwork(visibleYear, month),
+                        yearTheme = yearTheme,
                         calendarRepository = calendarRepository,
                         markersByDate = markersByDate,
                         highlightDiaryActive = highlightDiaryActive,
@@ -345,25 +418,36 @@ fun YearViewScreen(
             }
         }
 
-        // Kerala Cultural Seasons Strip
-        Row(
+        // All 12 Monthly Specials Gallery for the selected year
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            KeralaCultureMiniCard(
-                imageRes = R.drawable.img_kerala_vishu_heritage_1797928198769,
-                title = "വിഷുക്കണി",
-                subtitle = "Vishu • മേടം",
-                onClick = { onSelectMonth(visibleYear, 4) },
-                modifier = Modifier.weight(1f)
+            Text(
+                text = "Monthly Specials  •  $visibleYear",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Bold
             )
-            KeralaCultureMiniCard(
-                imageRes = R.drawable.img_kerala_almanac_banner_1797869989552,
-                title = "കേരള പൈതൃകം",
-                subtitle = "Heritage • വൃശ്ചികം",
-                onClick = { onSelectMonth(visibleYear, 11) },
-                modifier = Modifier.weight(1f)
-            )
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                itemsIndexed((1..12).toList(), key = { _, m -> "${visibleYear}_special_$m" }) { _, month ->
+                    val art = monthlyArtworks[month] ?: getMonthlyFestivalArtwork(visibleYear, month)
+                    KeralaCultureMiniCard(
+                        imageRes = art.imageRes,
+                        variant = art.variant,
+                        title = art.titleMl,
+                        subtitle = "${CalendarDate.MONTH_SHORT[month - 1]} • ${art.landscapeTag}",
+                        borderColor = yearTheme.borderColor.copy(alpha = 0.55f),
+                        accentColor = art.accentColor,
+                        scrimBottom = art.scrimBottomColor,
+                        onClick = { onSelectMonth(visibleYear, month) },
+                        modifier = Modifier.width(172.dp)
+                    )
+                }
+            }
         }
 
         // Annual Holidays Directory (strictly per Kerala Gazette PDFs)
@@ -707,6 +791,8 @@ private fun MiniMonthCard(
     year: Int,
     month: Int,
     today: CalendarDate,
+    artwork: MonthlyFestivalArtwork,
+    yearTheme: YearFestivalTheme,
     calendarRepository: KeralaCalendarRepository,
     markersByDate: Map<String, CalendarMarkerSummary>,
     highlightDiaryActive: Boolean,
@@ -739,7 +825,7 @@ private fun MiniMonthCard(
             color = when {
                 highlightDiaryActive && diaryHits > 0 -> almanac.diaryAccent
                 highlightReminderActive && reminderHits > 0 -> almanac.reminderAccent
-                else -> MaterialTheme.colorScheme.outlineVariant
+                else -> yearTheme.borderColor.copy(alpha = 0.45f)
             }
         ),
         modifier = modifier
@@ -748,58 +834,90 @@ private fun MiniMonthCard(
             .clickable { onClick() }
             .testTag("mini_month_${year}_$month")
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // Compact monthly-special portrait header inside every mini-month card
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = CalendarDate.MONTH_SHORT[month - 1].uppercase(),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = calendarRepository.getMonthMalayalamCompactSpan(year, month),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 8.5.sp,
-                            lineHeight = 11.sp
-                        ),
-                        color = almanac.kasavuGold,
-                        maxLines = 1
-                    )
-                }
+                FestivalArtworkImage(
+                    resId = artwork.imageRes,
+                    contentDescription = "${artwork.titleEn} — ${artwork.landscapeTag} ($year)",
+                    contentScale = ContentScale.Crop,
+                    variant = artwork.variant,
+                    modifier = Modifier.matchParentSize()
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(artwork.variant.tintWash)
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color(0x20000000), artwork.scrimBottomColor)
+                            )
+                        )
+                )
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Bottom
                 ) {
-                    if (diaryHits > 0) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(almanac.diaryAccent)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = CalendarDate.MONTH_SHORT[month - 1].uppercase(),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = calendarRepository.getMonthMalayalamCompactSpan(year, month),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 8.5.sp,
+                                lineHeight = 10.sp
+                            ),
+                            color = artwork.accentColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
-                    if (reminderHits > 0) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .rotate(45f)
-                                .clip(RoundedCornerShape(1.dp))
-                                .background(almanac.reminderAccent)
-                        )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (diaryHits > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(almanac.diaryAccent)
+                            )
+                        }
+                        if (reminderHits > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .rotate(45f)
+                                    .clip(RoundedCornerShape(1.dp))
+                                    .background(almanac.reminderAccent)
+                            )
+                        }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 7.dp)
+            ) {
 
             Row(modifier = Modifier.fillMaxWidth()) {
                 CalendarDate.WEEKDAY_INITIAL.forEachIndexed { idx, letter ->
@@ -889,6 +1007,7 @@ private fun MiniMonthCard(
                         }
                     }
                 }
+                }
             }
         }
     }
@@ -897,15 +1016,18 @@ private fun MiniMonthCard(
 @Composable
 private fun KeralaCultureMiniCard(
     imageRes: Int,
+    variant: com.example.ui.theme.NaturalPhotoVariant,
     title: String,
     subtitle: String,
+    borderColor: Color,
+    accentColor: Color,
+    scrimBottom: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val almanac = AlmanacTheme.colors
     Card(
         shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, almanac.kasavuGold.copy(alpha = 0.35f)),
+        border = BorderStroke(1.dp, borderColor),
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
             .clickable { onClick() }
@@ -913,20 +1035,26 @@ private fun KeralaCultureMiniCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(92.dp)
+                .height(104.dp)
         ) {
-            Image(
-                painter = painterResource(id = imageRes),
-                contentDescription = title,
+            FestivalArtworkImage(
+                resId = imageRes,
+                contentDescription = "$title — $subtitle",
                 contentScale = ContentScale.Crop,
+                variant = variant,
                 modifier = Modifier.matchParentSize()
+            )
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(variant.tintWash)
             )
             Box(
                 modifier = Modifier
                     .matchParentSize()
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(Color.Transparent, Color(0xDC06301F))
+                            colors = listOf(Color.Transparent, scrimBottom)
                         )
                     )
             )
@@ -938,7 +1066,7 @@ private fun KeralaCultureMiniCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelLarge,
-                    color = Color(0xFFF6D984),
+                    color = accentColor,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -946,7 +1074,7 @@ private fun KeralaCultureMiniCard(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color.White.copy(alpha = 0.9f),
+                    color = Color.White.copy(alpha = 0.92f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

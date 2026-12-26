@@ -39,6 +39,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -68,6 +69,8 @@ import com.example.ui.components.MoonPhaseSymbol
 import com.example.ui.components.ReminderStatusChip
 import com.example.ui.components.calendarSwipeNavigation
 import com.example.ui.theme.AlmanacTheme
+import com.example.ui.theme.FestivalArtworkImage
+import com.example.ui.theme.getMonthlyFestivalArtwork
 import java.util.Locale
 
 @Composable
@@ -132,18 +135,30 @@ fun MonthViewScreen(
                 )
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
-                // Kerala Native Seasonal Heritage Banner
-                val (bannerRes, seasonTitle, seasonSubtitle) = seasonalKeralaBanner(visibleMonth)
+                // Kerala Monthly Special Occasion Portrait Banner (adapts dynamically per year & month)
+                val monthArtwork = remember(visibleYear, visibleMonth, monthHolidays) {
+                    getMonthlyFestivalArtwork(
+                        year = visibleYear,
+                        month = visibleMonth,
+                        monthDays = monthHolidays
+                    )
+                }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(132.dp)
+                        .height(172.dp)
                 ) {
-                    Image(
-                        painter = painterResource(id = bannerRes),
-                        contentDescription = seasonTitle,
+                    FestivalArtworkImage(
+                        resId = monthArtwork.imageRes,
+                        contentDescription = "${monthArtwork.titleEn} — ${monthArtwork.landscapeTag} ($visibleYear)",
                         contentScale = ContentScale.Crop,
+                        variant = monthArtwork.variant,
                         modifier = Modifier.matchParentSize()
+                    )
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .background(monthArtwork.variant.tintWash)
                     )
                     Box(
                         modifier = Modifier
@@ -151,37 +166,77 @@ fun MonthViewScreen(
                             .background(
                                 Brush.verticalGradient(
                                     colors = listOf(
+                                        Color(0x28000000),
                                         Color.Transparent,
-                                        Color(0xD906301F)
+                                        monthArtwork.scrimBottomColor
                                     )
                                 )
                             )
                     )
                     Row(
                         modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(
+                            color = Color(0xBA0D1D16),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, monthArtwork.accentColor.copy(alpha = 0.5f)),
+                            modifier = Modifier.weight(1f, fill = false)
+                        ) {
+                            Text(
+                                text = "${monthArtwork.badgeText}  •  ${monthArtwork.landscapeTag}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = monthArtwork.accentColor,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Surface(
+                            color = Color(0x9A0D1D16),
+                            shape = RoundedCornerShape(10.dp)
+                        ) {
+                            Text(
+                                text = "${monthArtwork.variant.moodLabel} • $visibleYear",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White.copy(alpha = 0.92f),
+                                maxLines = 1,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier
                             .align(Alignment.BottomStart)
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                            .padding(horizontal = 14.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.Bottom,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = seasonTitle,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = Color(0xFFF6D984),
+                                text = "${monthArtwork.titleMl}  •  ${monthArtwork.titleEn}",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = monthArtwork.accentColor,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = seasonSubtitle,
+                                text = monthArtwork.subtitle,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.White.copy(alpha = 0.92f),
+                                color = Color.White.copy(alpha = 0.94f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
+                        Spacer(modifier = Modifier.width(8.dp))
                         Image(
                             painter = painterResource(id = R.drawable.img_kerala_app_icon),
                             contentDescription = null,
@@ -795,25 +850,3 @@ private fun MonthDateCell(
     }
 }
 
-private fun seasonalKeralaBanner(month: Int): Triple<Int, String, String> = when (month) {
-    1, 2, 3 -> Triple(
-        R.drawable.img_kerala_backwaters_1797928195757,
-        "കായൽ സൗന്ദര്യം  •  Backwaters",
-        "Kettuvallam & Golden Dawn"
-    )
-    4, 5, 6, 7 -> Triple(
-        R.drawable.img_kerala_vishu_heritage_1797928198769,
-        "വിഷുക്കണി  •  Heritage Courtyard",
-        "Kanikonna, Nilavilakku & Kasavu"
-    )
-    8, 9, 10 -> Triple(
-        R.drawable.img_kerala_onam_festival_1797928200276,
-        "ഉത്സവകാലം  •  Temple & Onam",
-        "Pookalam, Elephant & Vallam Kali"
-    )
-    else -> Triple(
-        R.drawable.img_kerala_almanac_banner_1797869989552,
-        "കേരള പൈതൃകം  •  Kerala Almanac",
-        "Traditional Heritage Season"
-    )
-}

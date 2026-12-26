@@ -18,8 +18,8 @@ android {
     targetSdk = 37
     versionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull()?.takeIf { it > 0 }
       ?: System.getenv("VERSION_CODE")?.toIntOrNull()?.takeIf { it > 0 }
-      ?: 1018 // Kept >= latest CI versionCode (1000 + run number) to avoid downgrade errors
-    versionName = "1.1.10"
+      ?: 1019 // Kept >= latest CI versionCode (1000 + run number) to avoid downgrade errors
+    versionName = "1.1.11"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -107,7 +107,7 @@ dependencies {
   // implementation(libs.androidx.navigation.compose)
   implementation(libs.androidx.room.ktx)
   implementation(libs.androidx.room.runtime)
-  // implementation(libs.coil.compose)
+  implementation(libs.coil.compose)
   // implementation(libs.converter.moshi)
   // implementation(libs.firebase.ai)
   implementation(libs.firebase.firestore)

@@ -456,7 +456,8 @@ jobs:
           - **v1.1.7:** Safe offline startup without Firebase config, Android 16 compatibility, always-visible Backup Interval selector (Off / Manual only / Daily / Weekly / Monthly), working offline On-Device / Drive JSON backup & restore, separate local/cloud backup timestamps, and updated Firestore rules for Monthly schedule.
           - **v1.1.8:** Persistent signing verification so updates install in place without uninstalling.
           - **v1.1.9:** Persistent \`DEBUG_KEYSTORE_B64\` signing support (with automatic fallback), URL-safe APK asset naming, fixed release title formatting, improved Firebase JSON & OAuth SHA-1 diagnostics, and updated local fallback \`versionCode\`.
-          - **v${VERSION_NAME} (this build):** Version bump and GitHub sync release preparing \`${ASSET_NAME}\` with enhanced Google Sign-In error/SHA-1 diagnostics, automatic Firebase offline fallback, and updated README instructions.
+          - **v1.1.10:** GitHub sync release with enhanced Google Sign-In error/SHA-1 diagnostics, automatic Firebase offline fallback, and updated README instructions.
+          - **v${VERSION_NAME} (this build):** Replaced painted banners with 16 natural, inclusive Kerala landscape and festival harmony photos (Munnar, Varkala, Palakkad, Kuttanad Vishu, Athirappilly, Alappuzha monsoon, Wayanad mist, Vallam Kali, Onam Sadya & pookalam, Fort Kochi lanterns, Bekal lights, and year-end stars), unique per-year lighting/framing variations, four rotating Year-wise harmony themes with tappable festival highlights, mini-month portrait headers, Coil image loading, and automatic future-year support.
           EOF
 
           gh release create "$RELEASE_TAG" "$ASSET_PATH" \
