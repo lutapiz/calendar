@@ -33,6 +33,7 @@ class ReminderBootReceiver : BroadcastReceiver() {
                 ReminderScheduler.syncAll(context.applicationContext, reminders)
 
                 val appContext = context.applicationContext
+                PublicHolidayNotificationScheduler.syncSchedule(appContext)
                 if (com.example.cloud.getFirebaseAuthOrNull(appContext)?.currentUser != null) {
                     val prefs = com.example.cloud.CloudBackupPrefs(appContext)
                     com.example.cloud.CloudBackupScheduler.applySchedule(

@@ -19,6 +19,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.data.KeralaCalendarRepository
 import com.example.data.UserDataRepository
 import com.example.data.local.AlmanacDatabase
+import com.example.reminders.PublicHolidayNotificationReceiver
 import com.example.reminders.ReminderReceiver
 import com.example.security.AppLockPrefs
 import com.example.security.AppLockSession
@@ -36,6 +37,7 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ReminderReceiver.ensureChannel(this)
+        PublicHolidayNotificationReceiver.ensureChannel(this)
         enableEdgeToEdge()
 
         isAppLockEnabledState = AppLockPrefs.isEnabled(this)

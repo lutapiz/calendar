@@ -61,6 +61,11 @@
             android:exported="false" />
 
         <receiver
+            android:name=".reminders.PublicHolidayNotificationReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <receiver
             android:name=".reminders.ReminderBootReceiver"
             android:enabled="true"
             android:exported="true">

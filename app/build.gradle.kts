@@ -18,8 +18,8 @@ android {
     targetSdk = 37
     versionCode = (project.findProperty("appVersionCode") as String?)?.toIntOrNull()?.takeIf { it > 0 }
       ?: System.getenv("VERSION_CODE")?.toIntOrNull()?.takeIf { it > 0 }
-      ?: 1019 // Kept >= latest CI versionCode (1000 + run number) to avoid downgrade errors
-    versionName = "1.1.11"
+      ?: 1020 // Kept >= latest CI versionCode (1000 + run number) to avoid downgrade errors
+    versionName = "1.1.12"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

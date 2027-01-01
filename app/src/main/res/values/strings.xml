@@ -20,6 +20,9 @@
     <string name="legend_today">Today</string>
     <string name="reminder_channel_name">Alarm Reminders</string>
     <string name="reminder_channel_desc">Exact alarm alerts with default alarm tone and screen wake-up for Kerala Calendar reminders.</string>
+    <string name="holiday_channel_name">Public Holiday Alerts</string>
+    <string name="holiday_channel_desc">Morning notifications for named Kerala Government public holidays (ordinary Saturdays and Sundays are excluded).</string>
+    <string name="holiday_notification_title">Public Holiday • %1$s</string>
     <string name="cd_empty_diary">Open daily diary with fountain pen illustration</string>
     <string name="cd_prev_day">Previous day</string>
     <string name="cd_next_day">Next day</string>

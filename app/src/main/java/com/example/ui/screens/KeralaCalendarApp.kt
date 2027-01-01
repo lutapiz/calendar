@@ -100,6 +100,8 @@ import com.example.cloud.CloudBackupScheduler
 import com.example.data.CalendarDate
 import com.example.data.CalendarViewMode
 import com.example.data.ReminderItem
+import com.example.reminders.PublicHolidayNotificationPrefs
+import com.example.reminders.PublicHolidayNotificationScheduler
 import com.example.reminders.ReminderScheduler
 import com.example.security.AppLockAuthHelper
 import com.example.security.AppLockSession
@@ -234,6 +236,14 @@ fun KeralaCalendarApp(
         mutableStateOf(ReminderScheduler.canScheduleExactAlarms(context))
     }
 
+    var publicHolidayAlertsEnabled by remember {
+        mutableStateOf(PublicHolidayNotificationPrefs.isEnabled(context))
+    }
+
+    val nextHolidayShortLabel = remember(publicHolidayAlertsEnabled, viewModel) {
+        PublicHolidayNotificationScheduler.getNextHolidayShortLabel(viewModel.calendarRepository)
+    }
+
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, context) {
         val observer = LifecycleEventObserver { _, event ->
@@ -284,6 +294,23 @@ fun KeralaCalendarApp(
         }
     }
 
+    // Automatically schedule next public holiday alert (and notify today if it is a named public holiday).
+    LaunchedEffect(publicHolidayAlertsEnabled, notificationsEnabled, viewModel) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            if (publicHolidayAlertsEnabled) {
+                PublicHolidayNotificationScheduler.syncSchedule(context, viewModel.calendarRepository)
+                if (notificationsEnabled) {
+                    PublicHolidayNotificationScheduler.checkAndNotifyTodayIfNeeded(
+                        context,
+                        viewModel.calendarRepository
+                    )
+                }
+            } else {
+                PublicHolidayNotificationScheduler.cancel(context)
+            }
+        }
+    }
+
     // Back navigation closes the menu drawer first, then returns to Month Calendar
     BackHandler(
         enabled = drawerState.isOpen || activeTab != AppTab.CALENDAR || calendarMode != CalendarViewMode.MONTH
@@ -328,9 +355,34 @@ fun KeralaCalendarApp(
                     AppMenuDrawerContent(
                         isDarkTheme = isDarkTheme,
                         isAppLockEnabled = isAppLockEnabled,
+                        isHolidayAlertsEnabled = publicHolidayAlertsEnabled,
+                        holidayAlertsSubtitle = when {
+                            !publicHolidayAlertsEnabled -> "Off"
+                            !notificationsEnabled -> "Allow notifications"
+                            nextHolidayShortLabel != null -> nextHolidayShortLabel
+                            else -> "Public holidays"
+                        },
                         isCloudSignedIn = currentUser != null,
                         cloudEmail = currentUser?.email,
                         onToggleTheme = onToggleDarkTheme,
+                        onToggleHolidayAlerts = { wantEnabled ->
+                            publicHolidayAlertsEnabled = wantEnabled
+                            PublicHolidayNotificationPrefs.setEnabled(context, wantEnabled)
+                            if (wantEnabled) {
+                                if (!notificationsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                }
+                                val msg = if (nextHolidayShortLabel != null) {
+                                    "Holiday alerts on (next: $nextHolidayShortLabel)"
+                                } else {
+                                    "Public holiday alerts enabled"
+                                }
+                                viewModel.showMessage(msg)
+                            } else {
+                                PublicHolidayNotificationScheduler.cancel(context)
+                                viewModel.showMessage("Public holiday alerts turned off")
+                            }
+                        },
                         onToggleAppLock = { wantEnabled ->
                             val availability = AppLockAuthHelper.checkAvailability(context)
                             if (wantEnabled) {
